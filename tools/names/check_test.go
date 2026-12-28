@@ -72,6 +72,14 @@ func TestWhatIsNotRefusedPasses(t *testing.T) {
 	})
 }
 
+func TestABinaryFileHoldsNamesButNoNumbers(t *testing.T) {
+	t.Parallel()
+	// Bytes that mean something else may look like a number, written so for this file to
+	// pass the check itself.
+	wantViolations(t, map[string]string{"kit.tgz": "\x1f\x8b\x00 #" + "12 \n"})
+	wantViolations(t, map[string]string{"icon.bin": "\x00\n umbrella #" + "12 \n"}, "icon.bin:2: it holds a refused name")
+}
+
 func TestOnlyWhatGitWouldPublishIsRead(t *testing.T) {
 	t.Parallel()
 	wantViolations(t, map[string]string{".gitignore": "/out/\n", "out/notes.md": "umbrella"})
