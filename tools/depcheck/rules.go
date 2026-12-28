@@ -116,8 +116,9 @@ func rulesFor(layout Layout, module string) (rules, error) {
 			},
 			{
 				name: "Cairn", packages: framework, modules: []string{cairn("modules")},
-				// Its commands put its modules together, as a host does.
-				hosts: []string{cairn("cmd")}, tools: []string{cairn("tools")},
+				// The host that applications start from puts its modules together, and its
+				// commands use it.
+				hosts: []string{cairn("hosting"), cairn("cmd")}, tools: []string{cairn("tools")},
 			},
 		},
 		layers: moduleLayers(cairn),

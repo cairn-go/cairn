@@ -32,4 +32,4 @@ A Cairn package has no layers: start from failing tests of its public API, then 
 | Localization step | The front end translates error codes |
 | Mapper class and its registration | Patterns (abp-core): object mapping, DI container |
 | Repository interface only for custom queries | Patterns (abp-core): generic repository; every aggregate root has its interface |
-| `DbMigrator` project | The application's host calls `entcore.Migrate` and `entcore.Seed` (abp-ef-core) |
+| `DbMigrator` project | The command of the application with `migrate`, from `cairn/hosting` (abp-ef-core) |

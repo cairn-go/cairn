@@ -56,7 +56,7 @@ internal/ent/
 - Run `make generate` after each schema change, read the SQL, and commit schema, generated code and migration together. ent sees a renamed column as one dropped and one added, and never drops a table.
 - For what ent cannot write, such as moving data, add `<UTC time as 20261222101500>_<name>.sql` after the last one and run `make generate`, which lists it in `atlas.sum`. Write a quote in a text as `''`: Atlas does not know `E'\''`.
 - When another branch brought a later migration first, delete yours, restore `atlas.sum` from `main` and generate again.
-- `entcore.Migrate` applies the pending ones of every module, in module order and in one transaction. The application's host calls it, then `entcore.Seed`, which runs the seeders in one unit of work: Cairn has no command for it. A host does so with a command of its own, which a deployment runs, or at start-up, in development.
+- `entcore.Migrate` applies the pending ones of every module, in module order and in one transaction. `entcore.Seed` then runs the seeders in one unit of work. `cairn/hosting` calls both: the command of an application with `migrate`, which a deployment runs, or at start-up with `MIGRATE_AT_STARTUP`, in development.
 
 ## Data seeding
 

@@ -16,7 +16,11 @@ A part of an application that is ported, changed and reused as a whole, from its
 _Avoid_: Plugin, package (a package is a Go or React package)
 
 **Host**:
-The program that puts modules together and runs them.
+The program that puts modules together and runs them. Each application has its own, which starts from the package `hosting`: that one is never called "the host".
+
+**Setting**:
+A value that whoever runs an application gives to its host, by an environment variable.
+_Avoid_: Option (that of a module, which the code of the host gives)
 
 **App**:
 The React part of an application, which puts the pages of its modules together.

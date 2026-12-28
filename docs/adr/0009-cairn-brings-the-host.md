@@ -1,0 +1,18 @@
+# Cairn brings the host of an application
+
+The package `hosting` is the host that every application starts from: it opens the database, builds the modules of Cairn and those of the application, migrates, seeds, reads the settings, refuses requests from other sites and serves. An application gives its title and its modules. Before, each application wrote all of this from the parts, some three hundred lines, one of which is a protection whose absence nothing shows.
+
+It always has `identity`, `permission-management` and `account`, because users, roles and signing in are what every application has, and because the first two need each other: only one place has to know how to build them.
+
+## Considered options
+
+- **A template to copy**: free to change, but a correction would never reach the applications that already exist.
+- **Parts and a guide**, as before: each application would have to test them again.
+- **A host that takes any list of modules**, those of Cairn included: every application would write the same wiring, with its cycle.
+
+## Consequences
+
+- `hosting` imports modules, which no other package of Cairn does. The dependency check treats it as a host: it sees only the descriptors of modules, and only hosts and the tests of modules import it.
+- The names of the environment variables are part of what a version promises.
+- A missing setting stops the host at start-up, when the application builds its modules. A host that migrates, or that writes the OpenAPI documents, has no settings at all, and none is missing.
+- An application that needs another host can still write one from the parts. It then has to refuse the requests of other sites itself.

@@ -23,7 +23,7 @@
 | `AbpApiDefinitionController`, `AspNetCoreApiDescriptionModelProvider`, `ProxyScripting/`, `XmlDocumentationProvider`: one module's API described for client generation | Adapted | `ModuleDocument(config, descriptor)`: the OpenAPI document of one module's routes. Asked for: "for that module's generated client" |
 | `ContentFormatters/` (`IRemoteStreamContent`), `AbpFormFileExtensions` | Adapted | huma's own bodies; registration refuses an upload without a body limit. `NewFileOutput` serves a file that a user gave, with the headers that keep it from running in the site and that say who may keep it; `FileResponses` documents it. abp-application-layer: Application service |
 | `Uow/` (`AbpUowActionFilter`) | Dropped | Patterns: interceptors; application services call `uow.Do` |
-| `AntiForgery/` | Dropped | No token, and no protection in this package either: each host must put the standard library's `http.NewCrossOriginProtection` around its whole handler, with its public address as a trusted origin. The session is a cookie, and `SameSite=Lax` alone does not stop a page of another subdomain of the same site from acting for a signed-in user. How: "Write a host", in Cairn's README |
+| `AntiForgery/` | Dropped | No token, and no protection in this package either: `cairn/hosting` puts the standard library's `http.NewCrossOriginProtection` around the whole handler of a host, with its public address as a trusted origin. A host written without it must do the same. The session is a cookie, and `SameSite=Lax` alone does not stop a page of another subdomain of the same site from acting for a signed-in user. |
 | `ApplicationConfigurations/` | Dropped | The current user and their permissions are account's |
 | `ChallengeAccountController` | Dropped | Sign-in is account's, outside `/api` |
 | `Auditing/`, `Features/`, `GlobalFeatures/`, `Localization/`, `ObjectExtending/`, `MultiTenancy/`, API versioning, telemetry, `SwaggerOidcFlows` | Dropped | Out of scope: no module needs them |
@@ -39,7 +39,7 @@
 
 ## Differences a user of ABP would not expect
 
-- ABP checks an anti-forgery token by default. Here a host that adds no cross-origin protection has none, and nothing says so.
+- ABP checks an anti-forgery token by default. Here a host written without `cairn/hosting` that adds no cross-origin protection has none, and nothing says so.
 - Every refused input answers 422, a missing or malformed body included, with the code `Web:InvalidInput`. ABP answers 400.
 - `code` is always there. Errors that come from HTTP itself have the one of their status: `Web:RequestEntityTooLarge`, `Web:InternalServerError`.
 - An error that a handler makes with huma's own helpers (`huma.Error404NotFound`) is answered but not logged: handlers return application errors, and pick no status.

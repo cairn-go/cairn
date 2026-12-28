@@ -174,11 +174,7 @@ func (a *application) serves() (err error) {
 		return fmt.Errorf("start PostgreSQL: %w", err)
 	}
 	defer func() { err = errors.Join(err, stopDatabase()) }()
-	address, err := a.freeAddress()
-	if err != nil {
-		return err
-	}
-	_, port, err := net.SplitHostPort(address)
+	port, err := a.freePort()
 	if err != nil {
 		return err
 	}
@@ -187,7 +183,7 @@ func (a *application) serves() (err error) {
 	clientFile := filepath.Join(a.dir, "client.json")
 	const name = "The shop"
 	settings := []string{
-		"DATABASE_URL=" + database, "ADDRESS=" + address, "PUBLIC_URL=" + public, "PAGES=" + filepath.Join(a.dir, "app", "dist"),
+		"DATABASE_URL=" + database, "PORT=" + port, "PUBLIC_URL=" + public, "PAGES=" + filepath.Join(a.dir, "app", "dist"),
 		"OIDC_ISSUER=" + provider.URL, "OIDC_CLIENT_FILE=" + clientFile, "FIRST_ADMIN_EMAIL=" + administrator,
 	}
 
@@ -250,14 +246,15 @@ func (a *application) get(address string) (string, error) {
 	return string(body), errors.Join(err, response.Body.Close())
 }
 
-// freeAddress returns an address of this machine that nothing listens to.
-func (a *application) freeAddress() (string, error) {
+// freePort returns a port of this machine that nothing listens to.
+func (a *application) freePort() (string, error) {
 	var config net.ListenConfig
-	listener, err := config.Listen(a.ctx, "tcp", "127.0.0.1:0")
+	listener, err := config.Listen(a.ctx, "tcp", ":0")
 	if err != nil {
 		return "", err
 	}
-	return listener.Addr().String(), listener.Close()
+	_, port, err := net.SplitHostPort(listener.Addr().String())
+	return port, errors.Join(err, listener.Close())
 }
 
 func (a *application) command(variables []string, command ...string) *exec.Cmd {

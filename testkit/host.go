@@ -20,7 +20,7 @@
 //	host := newHost(t)
 //	host.As(alice).Do(t, http.MethodPost, "/api/books", input).Want(t, http.StatusCreated, &book)
 //
-// An application's own host is tested with [Postgres.NewDatabase],
+// An application's own host is tested with hosting.NewForTest, [Postgres.NewDatabase],
 // [NewClient] and [Authenticator].
 package testkit
 
