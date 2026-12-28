@@ -5,7 +5,7 @@ A framework in Go and React for applications made of modules. It keeps the softw
 - **Go packages** for what every module needs: domain and audit, unit of work, events, persistence on PostgreSQL with [ent](https://entgo.io), HTTP APIs with [huma](https://huma.rocks), permissions, sessions, emails, blobs.
 - **A host** to start from: it opens the database, puts the modules together, migrates, signs users in and serves.
 - **Modules** ready to use, each with its API and its pages: `identity` (users and roles), `permission-management`, and `account` (signing in at an OpenID Connect provider, [Zitadel](https://zitadel.com) by default).
-- **React packages** under `@cairn-go`: components and theme, the client of the API, what puts the pages of modules together, and the three modules' pages.
+- **React packages** under `@cairn-go`: components and theme, the client of the API, the three modules' pages, and `shell`, which every app starts with: the current user, the menu and the frame around the pages of its modules.
 - **Tools and test kits**: generation of the ent code, of the migrations and of the API clients, dependency rules between layers and modules, lint rules, tests on a real PostgreSQL.
 
 The Go module, the React packages and the tools of a version have the same number. Below `v1`, a version may break compatibility, and its notes say how to migrate.
@@ -17,7 +17,7 @@ An application needs Go, Docker for the tools and the tests, and for its front e
 ```sh
 go get github.com/cairn-go/cairn/...
 go get -tool github.com/cairn-go/cairn/tools/entgen github.com/cairn-go/cairn/tools/depcheck github.com/cairn-go/cairn/tools/zitadelapp
-bun add --exact @cairn-go/client @cairn-go/module @cairn-go/ui @cairn-go/account @cairn-go/identity @cairn-go/permission-management
+bun add --exact @cairn-go/client @cairn-go/module @cairn-go/ui @cairn-go/shell @cairn-go/account @cairn-go/identity @cairn-go/permission-management
 bun add --exact --dev @cairn-go/testkit @cairn-go/frontlint @cairn-go/clientgen
 ```
 
@@ -27,7 +27,7 @@ Then:
 2. Write a host, which gives the modules in order to `hosting`: see [below](#write-a-host).
 3. Give the tools the places of your modules and hosts: `go tool entgen 'modules/*'`, `go tool depcheck -framework github.com/cairn-go/cairn -modules modules -host host`, `configuration(…)` of `@cairn-go/frontlint` in `eslint.config.js` and `clients(…)` of `@cairn-go/clientgen` in `orval.config.js`.
 4. Register the application in a local Zitadel with `go tool zitadelapp`, whose [package comment](tools/zitadelapp/main.go) lists its environment.
-5. Import the styles in the application's style sheet: `@cairn-go/ui/styles.css`, then `styles.css` of each module's package.
+5. Start the app with `start(…)` of [`@cairn-go/shell`](frontend/shell/README.md), which gets its modules, its title and its icon, and import the styles in its style sheet: `@cairn-go/ui/styles.css`, then `styles.css` of `@cairn-go/shell` and of each module's package.
 
 [`tools/testdata/shop`](tools/testdata/shop) is a small application, with a host, an app and a module that has a table: the tests run each Go tool on it, and `make trial` installs Cairn in it as you would.
 

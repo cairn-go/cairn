@@ -8,6 +8,7 @@ export default [
     shared: ["frontend/*"],
     client: "frontend/client",
     testkit: "frontend/testkit",
+    shell: "frontend/shell",
     modules: ["modules/*/ui"],
     samples: ["module/testdata/modules/*/ui"],
   }),

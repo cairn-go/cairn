@@ -32,6 +32,13 @@ _Avoid_: Public API
 **Integration service**:
 A service of a module's contracts for other modules only, which no route exposes.
 
+**Shell**:
+What every app has around the pages of its modules, in the package `@cairn-go/shell`: the current user, the routes, the menu and the frame.
+
+**Frame**:
+What shows around a page: the menu, the user, the way home. The app may choose another one for some pages.
+_Avoid_: Layout
+
 **Slot**:
 A place that a module's page leaves for the app to fill with a part of another module.
 

@@ -18,6 +18,8 @@ const tests = "**/*.test.{ts,tsx}";
  * @property {string[]} [shared] The packages that any module may import.
  * @property {string} [client] The one of these that calls the API: Cairn's, where it is developed.
  * @property {string} [testkit] The package that only tests may import.
+ * @property {string} [shell] Cairn's shell, where it is developed: only the app imports it, and it
+ *   puts modules together as the app does, but only Cairn's.
  * @property {string[]} [samples] Modules made for tests, which no other package imports.
  * @property {string} [app] The app, which puts the modules together.
  * @property {string} [endToEnd] The end-to-end test, which imports no other package.
@@ -56,10 +58,12 @@ export function configuration(root, layout) {
  * @param {Layout} layout
  */
 export function importRules(root, layout) {
-  const { scopes, shared, client, testkit, modules, samples, app, endToEnd } = checked(layout);
+  const { scopes, shared, client, testkit, shell, modules, samples, app, endToEnd } =
+    checked(layout);
   // The first pattern that matches gives a package its place.
   const elements = [
     { type: "testkit", folders: testkit },
+    { type: "shell", folders: shell },
     { type: "shared", folders: shared },
     { type: "module", folders: modules },
     { type: "sample-module", folders: samples },
@@ -73,14 +77,20 @@ export function importRules(root, layout) {
     regex: `^${scope}[^/]+/`,
     message: "A package is only reached through its index.ts.",
   };
+  // The pattern of the shared packages may match the shell, which is not one.
+  const ofTheShell = packageNames(root, shell);
   const open = [
     ...["client", "module", "ui", "testkit"].map((name) => `${cairn}/${name}`),
-    ...packageNames(root, [...shared, ...testkit]),
+    ...packageNames(root, [...shared, ...testkit]).filter((name) => !ofTheShell.includes(name)),
   ];
   const otherThanShared = {
     regex: `^(?!(${open.map(escaped).join("|")})$)${scope}`,
     message: "A module or a shared package only imports shared packages.",
   };
+  const ofTheApplication = scopes.map((name) => ({
+    regex: `^${escaped(name)}/`,
+    message: "Cairn's shell knows no application.",
+  }));
   const anyPackage = {
     regex: `^${scope}`,
     message: "The end-to-end test only knows the application by its pages.",
@@ -115,7 +125,8 @@ export function importRules(root, layout) {
               ...["shared", "testkit", "module", "sample-module"].map((type) =>
                 allow({ element: { type } }, "shared"),
               ),
-              allow({ element: { type: "app" } }, "shared", "module"),
+              allow({ element: { type: "shell" } }, "shared", "module"),
+              allow({ element: { type: "app" } }, "shared", "module", "shell"),
               allow({ file: { categories: "test" } }, "testkit"),
             ],
           },
@@ -129,6 +140,8 @@ export function importRules(root, layout) {
     { files: [tests], rules: refuse([deep, calls]) },
     ...within(parts, sources, refuse([deep, otherThanShared, calls, testsOnly])),
     ...within(parts, tests, refuse([deep, otherThanShared, calls])),
+    ...within(shell, sources, refuse([deep, ...ofTheApplication, calls, testsOnly])),
+    ...within(shell, tests, refuse([deep, ...ofTheApplication, calls])),
     ...within(endToEnd, sources, refuse([anyPackage])),
     ...within(topFolders, sources, { "boundaries/no-unknown-files": "error" }),
     {
@@ -166,7 +179,7 @@ const testsOnly = {
 };
 
 const required = ["scopes", "modules"];
-const optional = ["shared", "client", "testkit", "samples", "app", "endToEnd"];
+const optional = ["shared", "client", "testkit", "shell", "samples", "app", "endToEnd"];
 
 /** The settings as lists. A name that is wrong or missing would silently leave a rule out. */
 function checked(layout) {
