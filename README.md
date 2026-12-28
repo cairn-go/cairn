@@ -7,7 +7,7 @@ A framework in Go and React for applications made of modules. It keeps the softw
 - **React packages** under `@cairn-go`: components and theme, the client of the API, what puts the pages of modules together, and the three modules' pages.
 - **Tools and test kits**: generation of the ent code, of the migrations and of the API clients, dependency rules between layers and modules, lint rules, tests on a real PostgreSQL.
 
-The Go module, the React packages and the tools of a version have the same number. Below `v1`, a version may break compatibility, and its notes say how to migrate.
+The Go module, the React packages and the tools of a version have the same number. Below `v1`, a version may break compatibility, and its [notes](CHANGELOG.md) say how to migrate.
 
 ## Start
 
@@ -65,6 +65,23 @@ Cairn gives the parts of a host, and no host: what follows is the application's 
 
 `make format` formats the code, and `make generate NAME=add_cover` names the migrations that a change of schema needs. `make pack VERSION=0.1.0` writes what npm would serve: in this repository a package exports its sources, so that nothing has to be compiled first. `make trial PUBLISHED=1 VERSION=0.1.0` tries a version that the public registries already have.
 
+## Publish a version
+
+1. In `CHANGELOG.md`, write what changes under the number, as `## 0.2.0`. What breaks goes under `### Breaking`, with how to migrate. Merge it.
+2. Run the workflow **Release** on the main branch, with the number: `gh workflow run release.yml --field version=0.2.0`. For a pre-release, give `0.2.0-rc.1`: its notes are those of `0.2.0`, and npm has it under the tag `next`, so that it is not installed by default. Go takes a pre-release by default only as long as there is no other version.
+
+The workflow runs every check and the trial, makes sure that npm will take each package, and only then creates the tag. It publishes the archives that were tried, with their provenance, then the notes. At last, it tries the version again, from the public registries.
+
+A number means one content for ever, since a Go version exists as soon as its tag is public, and npm never takes a number twice. When the workflow fails:
+
+| Where | What to do |
+|---|---|
+| Before the job `publish`, or in it with "nothing was published by this run" | If the tag does not exist, correct, and run the workflow again with the same number |
+| In `publish`, once the tag exists | In the same run, **Re-run failed jobs**: it publishes what is missing, from the same archives. Another run is refused if the main branch has moved, or if it packs anything else. If it cannot succeed, take the next number |
+| In `published` | The registries may be late: re-run the failed job. If the version does not work, correct it under the next number, and say so in the notes |
+
+A new package has to exist on npm before its first version, with this repository, the workflow `release.yml` and the environment `npm` as its [trusted publisher](https://docs.npmjs.com/trusted-publishers). npm forgets a trusted publisher that has published nothing within two days.
+
 ## Layout
 
 | Path | Holds |
@@ -75,7 +92,7 @@ Cairn gives the parts of a host, and no host: what follows is the application's 
 | `cmd/openapi` | Writes the OpenAPI documents of these modules |
 | `tools/entgen`, `tools/depcheck`, `tools/zitadelapp` | The tools of an application, in Go |
 | `tools/frontlint`, `tools/clientgen` | Those in JavaScript, on npm |
-| `tools/names`, `tools/pack`, `tools/trial` | The repository's own tools |
+| `tools/names`, `tools/pack`, `tools/trial`, `tools/release` | The repository's own tools |
 | `docs/adr` | Why the main choices were made |
 | `.agents/skills` | How to write code on Cairn, for agents and people |
 
