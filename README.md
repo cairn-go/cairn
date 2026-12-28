@@ -49,11 +49,10 @@ func modules(services hosting.Services) ([]module.Module, error) {
 - **Its command** is `hosting.Main(host.Application())`. Without argument, it serves; with `migrate`, it brings the database up to date and ends, which a deployment runs before the new version. The comment of [`Main`](hosting/command.go) lists the settings, which are environment variables.
 - **The files and the emails** have settings too, which only an application whose modules call `services.Blobs` or `services.Emails` has to give. It reads those of its own with `services.Settings`.
 - **Requests from other sites are refused**: the session is a cookie, which the browser adds by itself, also to what a page of another subdomain of the same site sends. `PUBLIC_URL` is the address that browsers use, whatever a proxy changes. Every GET, HEAD and OPTIONS goes through: such a route must change nothing that a user decides.
+- **The pages** are served beside the API when `PAGES` gives the folder of the app, as Vite builds it: one image is then enough, and Go compiles without the front end. Any address that is not of the API, of the sign-in (`/auth`) or of the files in `assets` answers with the app's page. Browsers keep these files, and ask again for the page each time. In development, without `PAGES`, Vite serves the pages.
 - **`GET /health`** tells that the host runs, and the commit that it was built from.
 - **The OpenAPI documents** of the modules come from a small command that calls `hosting.WriteDocuments`, with no service running.
 - **Tests** of the application's modules use `hosting.NewForTest`, whose users are those that the test wants, or `testkit.NewHost`, without the modules of Cairn.
-
-It serves no pages yet: [the shop](tools/testdata/shop/host/pages.go) does it with a module of its own.
 
 ## Checks
 

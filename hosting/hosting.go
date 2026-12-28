@@ -65,6 +65,9 @@ type Config struct {
 	// [Services.Blobs] and [Services.Emails] use the settings.
 	Blobs  BlobStore
 	Emails emailing.Sender
+	// Pages is the folder of the app, as Vite builds it, whose files [New] reads: the host
+	// serves its pages. Empty, it serves none, as in development, where Vite does.
+	Pages string
 	// Commit is the hash of the commit that the host was built from, which its health
 	// check tells. Empty when nobody knows it, as in development.
 	Commit string
@@ -146,6 +149,13 @@ func newHost(app Application, config Config, authenticator security.Authenticato
 	mux.Handle(web.APIPrefix+"/", security.Middleware(authenticator, web.WriteError)(api))
 	mux.HandleFunc("GET /health", health(config.Commit))
 	h.app.RegisterHandlers(mux)
+	if config.Pages != "" {
+		files, err := readPages(config.Pages)
+		if err != nil {
+			return nil, err
+		}
+		mux.Handle("/", files)
+	}
 	h.handler = refuseCrossSite(protection, mux)
 	return h, nil
 }

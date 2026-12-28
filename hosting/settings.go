@@ -78,6 +78,7 @@ func readServing(settings Settings) (Config, error) {
 	if config.SignIn, err = readSignIn(settings); err != nil {
 		return Config{}, err
 	}
+	config.Pages = settings.Get("PAGES")
 	config.Settings = settings
 	return config, nil
 }

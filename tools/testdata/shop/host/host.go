@@ -21,9 +21,5 @@ func modules(services hosting.Services) ([]module.Module, error) {
 	if err != nil {
 		return nil, err
 	}
-	folder, err := services.Settings.Require("PAGES")
-	if err != nil {
-		return nil, err
-	}
-	return []module.Module{ownOrders, greetings.Module{}, drafts.Module{}, pages{folder: folder}}, nil
+	return []module.Module{ownOrders, greetings.Module{}, drafts.Module{}}, nil
 }

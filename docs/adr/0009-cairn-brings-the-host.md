@@ -15,4 +15,5 @@ It always has `identity`, `permission-management` and `account`, because users, 
 - `hosting` imports modules, which no other package of Cairn does. The dependency check treats it as a host: it sees only the descriptors of modules, and only hosts and the tests of modules import it.
 - The names of the environment variables are part of what a version promises.
 - A missing setting stops the host at start-up, when the application builds its modules. A host that migrates, or that writes the OpenAPI documents, has no settings at all, and none is missing.
+- The host serves the built pages from a folder, not from its binary: Go compiles without the front end. It reads them all at start-up, so that no request reaches the disk, and compresses only them: an answer of the API may be streamed.
 - An application that needs another host can still write one from the parts. It then has to refuse the requests of other sites itself.

@@ -29,6 +29,8 @@ const defaultPort = "8080"
 //     the clientId and the clientSecret that it knows the application by, in JSON. It is
 //     read once, at start-up.
 //   - FIRST_ADMIN_EMAIL, who gets the role admin at their first sign-in. Optional.
+//   - PAGES, the folder of the app, as Vite builds it, to serve its pages beside the API. It
+//     is read once, at start-up. Optional: in development, Vite serves them.
 //   - MIGRATE_AT_STARTUP, true to migrate each time it starts, in development. Optional.
 //   - COMMIT, the hash of the commit that it was built from, which the health check and the
 //     log tell. Optional.
