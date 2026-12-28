@@ -14,7 +14,7 @@ The Go module, the React packages and the tools of a version have the same numbe
 An application needs Go, Docker for the tools and the tests, and for its front end Bun and Node.js, at the versions that `go.mod`, `package.json` and `.node-version` give.
 
 ```sh
-go get github.com/cairn-go/cairn
+go get github.com/cairn-go/cairn/...
 go get -tool github.com/cairn-go/cairn/tools/entgen github.com/cairn-go/cairn/tools/depcheck github.com/cairn-go/cairn/tools/zitadelapp
 bun add --exact @cairn-go/client @cairn-go/module @cairn-go/ui @cairn-go/account @cairn-go/identity @cairn-go/permission-management
 bun add --exact --dev @cairn-go/testkit @cairn-go/frontlint @cairn-go/clientgen
@@ -28,7 +28,7 @@ Then:
 4. Register the application in a local Zitadel with `go tool zitadelapp`, whose [package comment](tools/zitadelapp/main.go) lists its environment.
 5. Import the styles in the application's style sheet: `@cairn-go/ui/styles.css`, then `styles.css` of each module's package.
 
-[`tools/testdata/shop`](tools/testdata/shop) is an application outside of this repository's module, on which the tests run each Go tool.
+[`tools/testdata/shop`](tools/testdata/shop) is a small application, with a host, an app and a module that has a table: the tests run each Go tool on it, and `make trial` installs Cairn in it as you would.
 
 ### Write a host
 
@@ -61,8 +61,9 @@ Cairn gives the parts of a host, and no host: what follows is the application's 
 | `make generated` | The ent code and the migrations follow the schemas, and the OpenAPI documents and the API clients the Go code; `make generate` writes them all. Needs Docker |
 | `make frontend` | The React packages: types, lint, formatting, tests, and that they can be packed |
 | `make check` | All of the above |
+| `make trial` | Cairn as a version would hold it, installed in a small application outside of this repository: it compiles, its tests pass, each tool runs, and its pages show in a browser with their styles. Needs Docker, and room in `TMPDIR` |
 
-`make format` formats the code, and `make generate NAME=add_cover` names the migrations that a change of schema needs. `make pack VERSION=0.1.0` writes what npm would serve: in this repository a package exports its sources, so that nothing has to be compiled first.
+`make format` formats the code, and `make generate NAME=add_cover` names the migrations that a change of schema needs. `make pack VERSION=0.1.0` writes what npm would serve: in this repository a package exports its sources, so that nothing has to be compiled first. `make trial PUBLISHED=1 VERSION=0.1.0` tries a version that the public registries already have.
 
 ## Layout
 
@@ -74,7 +75,7 @@ Cairn gives the parts of a host, and no host: what follows is the application's 
 | `cmd/openapi` | Writes the OpenAPI documents of these modules |
 | `tools/entgen`, `tools/depcheck`, `tools/zitadelapp` | The tools of an application, in Go |
 | `tools/frontlint`, `tools/clientgen` | Those in JavaScript, on npm |
-| `tools/names`, `tools/pack` | The repository's own tools |
+| `tools/names`, `tools/pack`, `tools/trial` | The repository's own tools |
 | `docs/adr` | Why the main choices were made |
 | `.agents/skills` | How to write code on Cairn, for agents and people |
 

@@ -17,5 +17,9 @@ type greeting struct {
 // Register adds the operations of the module.
 func Register(api huma.API) {
 	huma.Register(api, huma.Operation{OperationID: "greet", Method: http.MethodGet, Path: "/"},
-		func(context.Context, *struct{}) (*greeting, error) { return new(greeting), nil })
+		func(context.Context, *struct{}) (*greeting, error) {
+			answer := new(greeting)
+			answer.Body.Text = "Welcome to the shop"
+			return answer, nil
+		})
 }

@@ -1,0 +1,25 @@
+{
+  "name": "@shop/app",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@cairn-go/account": "catalog:",
+    "@cairn-go/client": "catalog:",
+    "@cairn-go/identity": "catalog:",
+    "@cairn-go/module": "catalog:",
+    "@cairn-go/permission-management": "catalog:",
+    "@cairn-go/ui": "catalog:",
+    "@shop/orders": "workspace:*",
+    "@tanstack/react-query": "catalog:",
+    "@tanstack/react-router": "catalog:",
+    "react": "catalog:",
+    "react-dom": "catalog:",
+    "zod": "catalog:"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "4.3.5",
+    "@vitejs/plugin-react": "6.4.0",
+    "tailwindcss": "catalog:",
+    "vite": "8.4.5"
+  }
+}

@@ -1,0 +1,7 @@
+@import "@cairn-go/ui/styles.css";
+@import "@cairn-go/account/styles.css";
+@import "@cairn-go/identity/styles.css";
+@import "@cairn-go/permission-management/styles.css";
+
+/* The pages of the shop's own modules. */
+@source "../../modules/*/ui/src/**/*.{ts,tsx}";
