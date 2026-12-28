@@ -1,0 +1,30 @@
+{
+  "name": "@cairn-go/frontlint",
+  "version": "0.0.0",
+  "private": true,
+  "description": "The ESLint rules of a Cairn application: which React package may import which.",
+  "license": "LGPL-3.0-only",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/cairn-go/cairn.git",
+    "directory": "tools/frontlint"
+  },
+  "type": "module",
+  "exports": {
+    ".": "./src/config.js"
+  },
+  "dependencies": {
+    "@eslint/js": "10.0.1",
+    "eslint-import-resolver-typescript": "4.4.6",
+    "eslint-plugin-boundaries": "7.4.5",
+    "eslint-plugin-react-hooks": "7.1.1",
+    "typescript-eslint": "8.77.0",
+    "typescript": "catalog:"
+  },
+  "devDependencies": {
+    "vitest": "catalog:"
+  },
+  "peerDependencies": {
+    "eslint": "catalog:"
+  }
+}

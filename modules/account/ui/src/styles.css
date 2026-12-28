@@ -1,0 +1,3 @@
+/* Tailwind reads the class names of the module's pages beside this file, in the sources as in the
+   compiled package. */
+@source ".";

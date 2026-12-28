@@ -1,0 +1,89 @@
+# Cairn
+
+A framework in Go and React for applications made of modules. It keeps the software architecture of [ABP](https://abp.io), layered modules after Domain-Driven Design, in standard Go: no dependency injection container, no reflection to wire things, explicit calls.
+
+- **Go packages** for what every module needs: domain and audit, unit of work, events, persistence on PostgreSQL with [ent](https://entgo.io), HTTP APIs with [huma](https://huma.rocks), permissions, sessions, emails, blobs.
+- **Modules** ready to use, each with its API and its pages: `identity` (users and roles), `permission-management`, and `account` (signing in at an OpenID Connect provider, [Zitadel](https://zitadel.com) by default).
+- **React packages** under `@cairn-go`: components and theme, the client of the API, what puts the pages of modules together, and the three modules' pages.
+- **Tools and test kits**: generation of the ent code, of the migrations and of the API clients, dependency rules between layers and modules, lint rules, tests on a real PostgreSQL.
+
+The Go module, the React packages and the tools of a version have the same number. Below `v1`, a version may break compatibility, and its notes say how to migrate.
+
+## Start
+
+An application needs Go, Docker for the tools and the tests, and for its front end Bun and Node.js, at the versions that `go.mod`, `package.json` and `.node-version` give.
+
+```sh
+go get github.com/cairn-go/cairn
+go get -tool github.com/cairn-go/cairn/tools/entgen github.com/cairn-go/cairn/tools/depcheck github.com/cairn-go/cairn/tools/zitadelapp
+bun add --exact @cairn-go/client @cairn-go/module @cairn-go/ui @cairn-go/account @cairn-go/identity @cairn-go/permission-management
+bun add --exact --dev @cairn-go/testkit @cairn-go/frontlint @cairn-go/clientgen
+```
+
+Then:
+
+1. Write a module: its layers, its descriptor and its tests. [`module/testdata/modules/books`](module/testdata/modules/books) is a small one, with its page, and [`modules/identity`](modules/identity) a complete one.
+2. Write a host, which lists the modules in order with `module.Compose`: see [below](#write-a-host).
+3. Give the tools the places of your modules and hosts: `go tool entgen 'modules/*'`, `go tool depcheck -framework github.com/cairn-go/cairn -modules modules -host host`, `configuration(…)` of `@cairn-go/frontlint` in `eslint.config.js` and `clients(…)` of `@cairn-go/clientgen` in `orval.config.js`.
+4. Register the application in a local Zitadel with `go tool zitadelapp`, whose [package comment](tools/zitadelapp/main.go) lists its environment.
+5. Import the styles in the application's style sheet: `@cairn-go/ui/styles.css`, then `styles.css` of each module's package.
+
+[`tools/testdata/shop`](tools/testdata/shop) is an application outside of this repository's module, on which the tests run each Go tool.
+
+### Write a host
+
+Cairn gives the parts of a host, and no host: what follows is the application's to write, and to test. The package comments of [`module`](module/module.go) and [`session`](session/session.go) show the calls, and [`testkit`](testkit/host.go) puts a host together for the tests of modules, without what only a real one needs.
+
+- **The database**: `entcore.Open`, then `entcore.Migrate` and `entcore.Seed`, from a command of its own that a deployment runs before the new version, or at start-up. Cairn ships no such command.
+- **The routes**: `web.RegisterModules` for the API, behind `security.Middleware` with the sessions, and `RegisterHandlers` for the addresses of the sign-in, outside of it.
+- **Requests from other sites: refuse them.** The session is a cookie, which the browser adds by itself, and no package of Cairn looks at where a request comes from. The cookie is `SameSite=Lax`, which leaves out the forms and calls of other sites, but not those of another subdomain of the same site. Without this protection, a page there can change data, or sign out, in the name of a user who only visits it. Put the standard library's protection around the whole handler, with the address that browsers use as a trusted origin, since a proxy may change the header `Host`, with which the origin is compared:
+
+  ```go
+  protection := http.NewCrossOriginProtection()
+  if err := protection.AddTrustedOrigin("https://app.example.com"); err != nil {
+  	return err
+  }
+  server.Handler = protection.Handler(handler)
+  ```
+
+  It lets every GET, HEAD and OPTIONS through: such a route must change nothing that a user decides.
+- **The server**: its timeouts, its shutdown, its health check, and the settings that it reads from its environment.
+
+## Checks
+
+| Command | Checks |
+|---|---|
+| `make build` | Everything compiles |
+| `make test` | The Go tests; many start a PostgreSQL and need Docker |
+| `make lint` | golangci-lint, formatting included, and a tidy `go.mod` |
+| `make depcheck` | The dependency rules between layers and modules |
+| `make names` | No file holds the number of a private ticket or story, nor a name that the check is told to refuse |
+| `make generated` | The ent code and the migrations follow the schemas, and the OpenAPI documents and the API clients the Go code; `make generate` writes them all. Needs Docker |
+| `make frontend` | The React packages: types, lint, formatting, tests, and that they can be packed |
+| `make check` | All of the above |
+
+`make format` formats the code, and `make generate NAME=add_cover` names the migrations that a change of schema needs. `make pack VERSION=0.1.0` writes what npm would serve: in this repository a package exports its sources, so that nothing has to be compiled first.
+
+## Layout
+
+| Path | Holds |
+|---|---|
+| `<package>` | The Go packages, such as `uow`. The `PORTING.md` of each says what it keeps of ABP, and why |
+| `modules/<module>` | The modules, such as `modules/identity`, with their React package in `ui` |
+| `frontend/<package>` | The shared React packages |
+| `cmd/openapi` | Writes the OpenAPI documents of these modules |
+| `tools/entgen`, `tools/depcheck`, `tools/zitadelapp` | The tools of an application, in Go |
+| `tools/frontlint`, `tools/clientgen` | Those in JavaScript, on npm |
+| `tools/names`, `tools/pack` | The repository's own tools |
+| `docs/adr` | Why the main choices were made |
+| `.agents/skills` | How to write code on Cairn, for agents and people |
+
+Every module has the same layers. Other modules see only its `contracts` and `shared`, and the host only its descriptor. The skill [abp-module](.agents/skills/abp-module/SKILL.md) describes them, and [abp-dependency-rules](.agents/skills/abp-dependency-rules/SKILL.md) says which may import which. The words are in [GLOSSARY.md](GLOSSARY.md).
+
+## Licence
+
+Cairn is under the GNU Lesser General Public License, version 3 only (`LGPL-3.0-only`): [LICENSE](LICENSE), which adds to the GNU General Public License, [COPYING](COPYING). An application built on Cairn may have a licence of its own, under the conditions of section 4.
+
+Copyright (C) 2026 the authors of Cairn.
+
+It is ported from [ABP Framework](https://github.com/abpframework/abp), version 11.0.1, by Volosoft and its contributors, under the same licence. The components of `@cairn-go/ui` are adapted from [shadcn/ui](https://ui.shadcn.com), under the MIT licence. [NOTICE](NOTICE) has the details.

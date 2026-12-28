@@ -1,0 +1,45 @@
+{
+  "name": "@cairn-go/identity",
+  "version": "0.0.0",
+  "private": true,
+  "description": "The React part of the Cairn module identity: the pages of users and roles.",
+  "license": "LGPL-3.0-only",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/cairn-go/cairn.git",
+    "directory": "modules/identity/ui"
+  },
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./styles.css": "./src/styles.css"
+  },
+  "dependencies": {
+    "@hookform/resolvers": "catalog:",
+    "lucide-react": "catalog:",
+    "react-hook-form": "catalog:"
+  },
+  "peerDependencies": {
+    "@cairn-go/client": "workspace:*",
+    "@cairn-go/module": "workspace:*",
+    "@cairn-go/ui": "workspace:*",
+    "@tanstack/react-query": "catalog:",
+    "@tanstack/react-router": "catalog:",
+    "@types/react": "catalog:",
+    "react": "catalog:",
+    "zod": "catalog:"
+  },
+  "peerDependenciesMeta": {
+    "@types/react": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "@cairn-go/testkit": "workspace:*",
+    "@faker-js/faker": "catalog:",
+    "@testing-library/react": "catalog:",
+    "@testing-library/user-event": "catalog:",
+    "msw": "catalog:",
+    "vitest": "catalog:"
+  }
+}

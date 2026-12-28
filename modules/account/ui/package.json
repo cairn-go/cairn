@@ -1,0 +1,43 @@
+{
+  "name": "@cairn-go/account",
+  "version": "0.0.0",
+  "private": true,
+  "description": "The React part of the Cairn module account: the menu of the user, and the page of a failed sign-in.",
+  "license": "LGPL-3.0-only",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/cairn-go/cairn.git",
+    "directory": "modules/account/ui"
+  },
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./styles.css": "./src/styles.css"
+  },
+  "dependencies": {
+    "lucide-react": "catalog:"
+  },
+  "peerDependencies": {
+    "@cairn-go/client": "workspace:*",
+    "@cairn-go/module": "workspace:*",
+    "@cairn-go/ui": "workspace:*",
+    "@tanstack/react-query": "catalog:",
+    "@tanstack/react-router": "catalog:",
+    "@types/react": "catalog:",
+    "react": "catalog:",
+    "zod": "catalog:"
+  },
+  "peerDependenciesMeta": {
+    "@types/react": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "@cairn-go/testkit": "workspace:*",
+    "@faker-js/faker": "catalog:",
+    "@testing-library/react": "catalog:",
+    "@testing-library/user-event": "catalog:",
+    "msw": "catalog:",
+    "vitest": "catalog:"
+  }
+}

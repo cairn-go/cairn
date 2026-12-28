@@ -1,0 +1,75 @@
+version: "2"
+
+run:
+  # Report on the dependencies as go.mod gives them, never on updated ones.
+  modules-download-mode: readonly
+
+linters:
+  default: standard # errcheck, govet, ineffassign, staticcheck, unused
+  enable:
+    - bodyclose
+    - contextcheck
+    - copyloopvar
+    - errname
+    - errorlint
+    - exhaustive
+    - forcetypeassert
+    - gochecknoinits
+    - gocritic
+    - gosec
+    - intrange
+    - misspell
+    - nilerr
+    - noctx
+    - nolintlint
+    - revive
+    - rowserrcheck
+    - sqlclosecheck
+    - unconvert
+    - unparam
+    - usestdlibvars
+    - usetesting
+  settings:
+    errcheck:
+      check-type-assertions: true
+    gocritic:
+      enabled-tags:
+        - diagnostic
+        - style
+        - performance
+      disabled-checks:
+        - hugeParam # small copies are clearer than pointers; profile first
+    gosec:
+      excludes:
+        - G104 # unhandled errors are errcheck's
+    govet:
+      enable-all: true
+      disable:
+        - fieldalignment # fields are ordered for the reader
+        - shadow # err is redeclared in short scopes, as Go code usually does
+    nolintlint:
+      allow-unused: false
+      require-specific: true
+      require-explanation: true
+    staticcheck:
+      checks:
+        - all
+
+issues:
+  max-issues-per-linter: 0
+  max-same-issues: 0
+  uniq-by-line: false # one line may break several rules
+
+formatters:
+  enable:
+    - gofumpt
+    - goimports
+  settings:
+    gofumpt:
+      extra:
+        group-params: true
+        clothe-returns: true
+      module-path: github.com/cairn-go/cairn
+    goimports:
+      local-prefixes:
+        - github.com/cairn-go/cairn

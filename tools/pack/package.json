@@ -1,0 +1,19 @@
+{
+  "name": "pack",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/pack.js"
+  },
+  "dependencies": {
+    "@typescript/native": "catalog:"
+  },
+  "devDependencies": {
+    "@cairn-go/clientgen": "workspace:*",
+    "@types/react": "catalog:",
+    "orval": "catalog:",
+    "react": "catalog:",
+    "vitest": "catalog:"
+  }
+}

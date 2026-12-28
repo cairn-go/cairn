@@ -1,0 +1,157 @@
+{
+  "components": {
+    "schemas": {
+      "Account.CurrentUserDto": {
+        "additionalProperties": false,
+        "properties": {
+          "email": {
+            "description": "Empty when the account has none",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "permissions": {
+            "description": "Names of the permissions that the user effectively has",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "email",
+          "permissions"
+        ],
+        "type": "object"
+      },
+      "InputError": {
+        "additionalProperties": false,
+        "properties": {
+          "location": {
+            "description": "Where it is in the input",
+            "examples": [
+              "body.name"
+            ],
+            "type": "string"
+          },
+          "message": {
+            "description": "What was expected, in English",
+            "examples": [
+              "expected length \u003e= 1"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "message"
+        ],
+        "type": "object"
+      },
+      "ProblemError": {
+        "additionalProperties": false,
+        "properties": {
+          "code": {
+            "description": "Stable code of the error, to translate",
+            "examples": [
+              "Books:NameTaken"
+            ],
+            "type": "string"
+          },
+          "detail": {
+            "description": "Explanation for developers, in English",
+            "examples": [
+              "The name is taken."
+            ],
+            "type": "string"
+          },
+          "details": {
+            "additionalProperties": {},
+            "description": "Values that belong to the code",
+            "type": "object"
+          },
+          "errors": {
+            "description": "What is wrong in the input, with the code Web:InvalidInput",
+            "items": {
+              "$ref": "#/components/schemas/InputError"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "status": {
+            "description": "HTTP status",
+            "examples": [
+              409
+            ],
+            "format": "int64",
+            "type": "integer"
+          },
+          "title": {
+            "description": "Text of the HTTP status",
+            "examples": [
+              "Conflict"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "title",
+          "status",
+          "detail",
+          "code"
+        ],
+        "type": "object"
+      }
+    }
+  },
+  "info": {
+    "title": "account",
+    "version": "v1"
+  },
+  "openapi": "3.1.0",
+  "paths": {
+    "/account/current-user": {
+      "get": {
+        "operationId": "account-current-user-get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Account.CurrentUserDto"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemError"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "tags": [
+          "account"
+        ]
+      }
+    }
+  },
+  "servers": [
+    {
+      "url": "/api"
+    }
+  ]
+}

@@ -1,0 +1,22 @@
+{
+  "name": "@cairn-go/clientgen",
+  "version": "0.0.0",
+  "private": true,
+  "description": "The settings of Orval that generate the API client of each module of a Cairn application.",
+  "license": "LGPL-3.0-only",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/cairn-go/cairn.git",
+    "directory": "tools/clientgen"
+  },
+  "type": "module",
+  "exports": {
+    ".": "./src/clients.js"
+  },
+  "devDependencies": {
+    "vitest": "catalog:"
+  },
+  "peerDependencies": {
+    "orval": "catalog:"
+  }
+}

@@ -1,0 +1,38 @@
+{
+  "name": "@cairn-go/testkit",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Tests of the React pages of Cairn modules, over a mocked API.",
+  "license": "LGPL-3.0-only",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/cairn-go/cairn.git",
+    "directory": "frontend/testkit"
+  },
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./setup": "./src/setup.ts"
+  },
+  "dependencies": {
+    "@testing-library/jest-dom": "catalog:"
+  },
+  "peerDependencies": {
+    "@cairn-go/client": "workspace:*",
+    "@cairn-go/module": "workspace:*",
+    "@tanstack/react-query": "catalog:",
+    "@tanstack/react-router": "catalog:",
+    "@testing-library/dom": "catalog:",
+    "@testing-library/react": "catalog:",
+    "@types/react": "catalog:",
+    "msw": "catalog:",
+    "react": "catalog:",
+    "react-dom": "catalog:",
+    "vitest": "catalog:"
+  },
+  "peerDependenciesMeta": {
+    "@types/react": {
+      "optional": true
+    }
+  }
+}

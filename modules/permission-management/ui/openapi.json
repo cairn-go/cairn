@@ -1,0 +1,505 @@
+{
+  "components": {
+    "schemas": {
+      "InputError": {
+        "additionalProperties": false,
+        "properties": {
+          "location": {
+            "description": "Where it is in the input",
+            "examples": [
+              "body.name"
+            ],
+            "type": "string"
+          },
+          "message": {
+            "description": "What was expected, in English",
+            "examples": [
+              "expected length \u003e= 1"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "message"
+        ],
+        "type": "object"
+      },
+      "ListResultDto-PermissionManagement.RoleLookupDto": {
+        "additionalProperties": false,
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/PermissionManagement.RoleLookupDto"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "type": "object"
+      },
+      "PagedResultDto-PermissionManagement.UserLookupDto": {
+        "additionalProperties": false,
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/PermissionManagement.UserLookupDto"
+            },
+            "type": "array"
+          },
+          "totalCount": {
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "totalCount",
+          "items"
+        ],
+        "type": "object"
+      },
+      "PermissionManagement.GetPermissionListResultDto": {
+        "additionalProperties": false,
+        "properties": {
+          "entityDisplayName": {
+            "description": "Name of the role or of the user",
+            "type": "string"
+          },
+          "groups": {
+            "description": "One for each module that defines permissions",
+            "items": {
+              "$ref": "#/components/schemas/PermissionManagement.PermissionGroupDto"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "entityDisplayName",
+          "groups"
+        ],
+        "type": "object"
+      },
+      "PermissionManagement.PermissionGrantInfoDto": {
+        "additionalProperties": false,
+        "properties": {
+          "grantedByRoles": {
+            "description": "Names of the roles from which the user has it too",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "isEditable": {
+            "description": "Whether the current user may grant and revoke it",
+            "type": "boolean"
+          },
+          "isGranted": {
+            "description": "Whether it is granted to this very role or user",
+            "type": "boolean"
+          },
+          "name": {
+            "type": "string"
+          },
+          "parentName": {
+            "description": "Empty at the top of the group",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "parentName",
+          "isGranted",
+          "grantedByRoles",
+          "isEditable"
+        ],
+        "type": "object"
+      },
+      "PermissionManagement.PermissionGroupDto": {
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "permissions": {
+            "description": "Each one followed by its children",
+            "items": {
+              "$ref": "#/components/schemas/PermissionManagement.PermissionGrantInfoDto"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "name",
+          "permissions"
+        ],
+        "type": "object"
+      },
+      "PermissionManagement.RoleLookupDto": {
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name"
+        ],
+        "type": "object"
+      },
+      "PermissionManagement.UpdatePermissionsDto": {
+        "additionalProperties": false,
+        "properties": {
+          "grantedNames": {
+            "description": "Every permission granted, those already granted included",
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 1000,
+            "type": "array"
+          },
+          "previousGrantedNames": {
+            "description": "The permissions granted when the caller read them: when they have changed since, nothing is saved",
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 1000,
+            "type": "array"
+          }
+        },
+        "required": [
+          "grantedNames",
+          "previousGrantedNames"
+        ],
+        "type": "object"
+      },
+      "PermissionManagement.UserLookupDto": {
+        "additionalProperties": false,
+        "properties": {
+          "email": {
+            "description": "Empty when the account has none",
+            "type": "string"
+          },
+          "id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "email"
+        ],
+        "type": "object"
+      },
+      "ProblemError": {
+        "additionalProperties": false,
+        "properties": {
+          "code": {
+            "description": "Stable code of the error, to translate",
+            "examples": [
+              "Books:NameTaken"
+            ],
+            "type": "string"
+          },
+          "detail": {
+            "description": "Explanation for developers, in English",
+            "examples": [
+              "The name is taken."
+            ],
+            "type": "string"
+          },
+          "details": {
+            "additionalProperties": {},
+            "description": "Values that belong to the code",
+            "type": "object"
+          },
+          "errors": {
+            "description": "What is wrong in the input, with the code Web:InvalidInput",
+            "items": {
+              "$ref": "#/components/schemas/InputError"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "status": {
+            "description": "HTTP status",
+            "examples": [
+              409
+            ],
+            "format": "int64",
+            "type": "integer"
+          },
+          "title": {
+            "description": "Text of the HTTP status",
+            "examples": [
+              "Conflict"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "title",
+          "status",
+          "detail",
+          "code"
+        ],
+        "type": "object"
+      }
+    }
+  },
+  "info": {
+    "title": "permission-management",
+    "version": "v1"
+  },
+  "openapi": "3.1.0",
+  "paths": {
+    "/permission-management/permissions": {
+      "get": {
+        "operationId": "permission-management-permissions-get",
+        "parameters": [
+          {
+            "description": "R for a role, U for a user",
+            "explode": false,
+            "in": "query",
+            "name": "providerName",
+            "required": true,
+            "schema": {
+              "description": "R for a role, U for a user",
+              "enum": [
+                "R",
+                "U"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "description": "The id of the role or of the user",
+            "explode": false,
+            "in": "query",
+            "name": "providerKey",
+            "required": true,
+            "schema": {
+              "description": "The id of the role or of the user",
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PermissionManagement.GetPermissionListResultDto"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemError"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "tags": [
+          "permission-management"
+        ]
+      },
+      "put": {
+        "operationId": "permission-management-permissions-update",
+        "parameters": [
+          {
+            "description": "R for a role, U for a user",
+            "explode": false,
+            "in": "query",
+            "name": "providerName",
+            "required": true,
+            "schema": {
+              "description": "R for a role, U for a user",
+              "enum": [
+                "R",
+                "U"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "description": "The id of the role or of the user",
+            "explode": false,
+            "in": "query",
+            "name": "providerKey",
+            "required": true,
+            "schema": {
+              "description": "The id of the role or of the user",
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PermissionManagement.UpdatePermissionsDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemError"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "tags": [
+          "permission-management"
+        ]
+      }
+    },
+    "/permission-management/roles": {
+      "get": {
+        "operationId": "permission-management-roles-get-list",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ListResultDto-PermissionManagement.RoleLookupDto"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemError"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "tags": [
+          "permission-management"
+        ]
+      }
+    },
+    "/permission-management/users": {
+      "get": {
+        "operationId": "permission-management-users-get-list",
+        "parameters": [
+          {
+            "description": "Number of items to skip",
+            "explode": false,
+            "in": "query",
+            "name": "skipCount",
+            "schema": {
+              "default": 0,
+              "description": "Number of items to skip",
+              "format": "int64",
+              "minimum": 0,
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Most items to return",
+            "explode": false,
+            "in": "query",
+            "name": "maxResultCount",
+            "schema": {
+              "default": 10,
+              "description": "Most items to return",
+              "format": "int64",
+              "maximum": 1000,
+              "minimum": 1,
+              "type": "integer"
+            }
+          },
+          {
+            "description": "Fields to sort by, separated by commas, each optionally followed by ASC or DESC",
+            "explode": false,
+            "in": "query",
+            "name": "sorting",
+            "schema": {
+              "description": "Fields to sort by, separated by commas, each optionally followed by ASC or DESC",
+              "examples": [
+                "name DESC"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "description": "Text that the name or the email contains, whatever its case",
+            "explode": false,
+            "in": "query",
+            "name": "filter",
+            "schema": {
+              "description": "Text that the name or the email contains, whatever its case",
+              "maxLength": 256,
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PagedResultDto-PermissionManagement.UserLookupDto"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemError"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "tags": [
+          "permission-management"
+        ]
+      }
+    }
+  },
+  "servers": [
+    {
+      "url": "/api"
+    }
+  ]
+}

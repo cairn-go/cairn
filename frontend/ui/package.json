@@ -1,0 +1,36 @@
+{
+  "name": "@cairn-go/ui",
+  "version": "0.0.0",
+  "private": true,
+  "description": "The components and the theme of Cairn applications, on Tailwind CSS and shadcn/ui.",
+  "license": "LGPL-3.0-only",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/cairn-go/cairn.git",
+    "directory": "frontend/ui"
+  },
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./styles.css": "./src/styles.css"
+  },
+  "dependencies": {
+    "class-variance-authority": "0.7.1",
+    "cmdk": "1.1.1",
+    "cn": "0.5.2",
+    "lucide-react": "catalog:",
+    "radix-ui": "1.9.1",
+    "tw-animate-css": "1.5.0"
+  },
+  "peerDependencies": {
+    "@types/react": "catalog:",
+    "react": "catalog:",
+    "react-dom": "catalog:",
+    "tailwindcss": "catalog:"
+  },
+  "peerDependenciesMeta": {
+    "@types/react": {
+      "optional": true
+    }
+  }
+}

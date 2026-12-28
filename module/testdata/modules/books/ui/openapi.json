@@ -1,0 +1,197 @@
+{
+  "components": {
+    "schemas": {
+      "Books.BookDto": {
+        "additionalProperties": false,
+        "properties": {
+          "title": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "title"
+        ],
+        "type": "object"
+      },
+      "Books.CreateBookDto": {
+        "additionalProperties": false,
+        "properties": {
+          "title": {
+            "description": "Unique title of the book",
+            "maxLength": 256,
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": [
+          "title"
+        ],
+        "type": "object"
+      },
+      "InputError": {
+        "additionalProperties": false,
+        "properties": {
+          "location": {
+            "description": "Where it is in the input",
+            "examples": [
+              "body.name"
+            ],
+            "type": "string"
+          },
+          "message": {
+            "description": "What was expected, in English",
+            "examples": [
+              "expected length \u003e= 1"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "message"
+        ],
+        "type": "object"
+      },
+      "ProblemError": {
+        "additionalProperties": false,
+        "properties": {
+          "code": {
+            "description": "Stable code of the error, to translate",
+            "examples": [
+              "Books:NameTaken"
+            ],
+            "type": "string"
+          },
+          "detail": {
+            "description": "Explanation for developers, in English",
+            "examples": [
+              "The name is taken."
+            ],
+            "type": "string"
+          },
+          "details": {
+            "additionalProperties": {},
+            "description": "Values that belong to the code",
+            "type": "object"
+          },
+          "errors": {
+            "description": "What is wrong in the input, with the code Web:InvalidInput",
+            "items": {
+              "$ref": "#/components/schemas/InputError"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "status": {
+            "description": "HTTP status",
+            "examples": [
+              409
+            ],
+            "format": "int64",
+            "type": "integer"
+          },
+          "title": {
+            "description": "Text of the HTTP status",
+            "examples": [
+              "Conflict"
+            ],
+            "type": "string"
+          }
+        },
+        "required": [
+          "title",
+          "status",
+          "detail",
+          "code"
+        ],
+        "type": "object"
+      }
+    }
+  },
+  "info": {
+    "title": "books",
+    "version": "v1"
+  },
+  "openapi": "3.1.0",
+  "paths": {
+    "/books": {
+      "post": {
+        "operationId": "books-create",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Books.CreateBookDto"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Books.BookDto"
+                }
+              }
+            },
+            "description": "Created"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemError"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "tags": [
+          "books"
+        ]
+      }
+    },
+    "/books/titles": {
+      "get": {
+        "operationId": "books-list-titles",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "type": "string"
+                  },
+                  "type": "array"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "default": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemError"
+                }
+              }
+            },
+            "description": "Error"
+          }
+        },
+        "tags": [
+          "books"
+        ]
+      }
+    }
+  },
+  "servers": [
+    {
+      "url": "/api"
+    }
+  ]
+}

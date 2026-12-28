@@ -1,0 +1,4 @@
+[install]
+# Exact versions in package.json, which Renovate updates.
+exact = true
+linker = "isolated"

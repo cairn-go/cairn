@@ -1,0 +1,63 @@
+# Cairn
+
+A framework for applications made of modules. These are the words to use in code, documents and pages.
+
+## Applications
+
+**Cairn**:
+The framework, the counterpart of ABP. It knows nothing of the applications built on it.
+
+**Application**:
+What is built on Cairn and runs for users of its own.
+_Avoid_: App (that is its React part), solution
+
+**Module**:
+A part of an application that is ported, changed and reused as a whole, from its data to its pages.
+_Avoid_: Plugin, package (a package is a Go or React package)
+
+**Host**:
+The program that puts modules together and runs them.
+
+**App**:
+The React part of an application, which puts the pages of its modules together.
+
+**Contracts**:
+What a module offers to others: its services, their data and its permissions.
+_Avoid_: Public API
+
+**Integration service**:
+A service of a module's contracts for other modules only, which no route exposes.
+
+**Slot**:
+A place that a module's page leaves for the app to fill with a part of another module.
+
+**Unit of work**:
+The changes that are saved together or not at all, across modules too.
+_Avoid_: Transaction (that of the database, which carries it)
+
+**Domain event**:
+Something that happened to an aggregate and that the same unit of work reacts to.
+_Avoid_: Message, notification
+
+**Porting sheet**:
+The `PORTING.md` of a package or module: what is kept, adapted or dropped of its ABP original, and why.
+
+## People and access
+
+**Account**:
+What a person signs in with. The identity provider holds it, not the application.
+
+**User**:
+A person as the application knows them: a copy of the name and email of their account, with their roles.
+
+**Role**:
+A named set of permissions given to users.
+
+**Permission**:
+The right to do one thing in the administration of the application. Permissions form a tree.
+
+**Grant**:
+A permission given to a role or to a user.
+
+**Administrator**:
+A user who has the static role `admin`.

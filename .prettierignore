@@ -1,0 +1,15 @@
+# Only the front end's files.
+*
+!*/
+!*.ts
+!*.tsx
+!*.js
+!*.css
+!*.html
+!package.json
+!components.json
+!tsconfig.json
+
+# Generated
+dist/
+**/ui/src/internal/api/

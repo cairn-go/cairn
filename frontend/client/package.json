@@ -1,0 +1,25 @@
+{
+  "name": "@cairn-go/client",
+  "version": "0.0.0",
+  "private": true,
+  "description": "What calls the API of a Cairn application: errors, texts for errors, and the function under every generated client.",
+  "license": "LGPL-3.0-only",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/cairn-go/cairn.git",
+    "directory": "frontend/client"
+  },
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "peerDependencies": {
+    "@tanstack/react-query": "catalog:",
+    "zod": "catalog:"
+  },
+  "devDependencies": {
+    "@cairn-go/testkit": "workspace:*",
+    "msw": "catalog:",
+    "vitest": "catalog:"
+  }
+}
