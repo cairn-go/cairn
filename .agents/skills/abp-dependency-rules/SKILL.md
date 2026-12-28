@@ -38,6 +38,7 @@ ABP's principles hold: the domain never depends on infrastructure, layers depend
 
 - A module's package (`ui/`) is reached only through the entries of its `exports` field: `index.ts` and, for a module of Cairn with pages, `styles.css`, which tells Tailwind where its class names are. An application's own style sheet names the folders of its modules instead. Everything else is under `src/internal/`.
 - It imports Cairn's shared front-end packages and its own generated client, never another module's package or client. Data of another module comes from its own module's API.
+- `@cairn-go/shell` is no shared package: only the app imports it. It puts Cairn's own modules together, and imports their packages for that, by their entries too.
 - Cairn's front-end packages and module packages never import a package of an application. Only the app imports every module's package, and no package imports a sample one, tests included.
 - The `exports` field, eslint-plugin-boundaries and `no-restricted-imports` (for deep imports) enforce this; the rules are those of `@cairn-go/frontlint`, run by `make frontend`. `eslint.config.js` tells them where the packages are, and `orval.config.js` tells the generation of the clients where the modules are.
 

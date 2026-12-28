@@ -1,0 +1,3 @@
+/* Tailwind reads the class names of the frame beside this file, in the sources as in the compiled
+   package. */
+@source ".";

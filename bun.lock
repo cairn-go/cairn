@@ -53,6 +53,34 @@
         "@types/react",
       ],
     },
+    "frontend/shell": {
+      "name": "@cairn-go/shell",
+      "version": "0.0.0",
+      "devDependencies": {
+        "@cairn-go/testkit": "workspace:*",
+        "@testing-library/react": "catalog:",
+        "@testing-library/user-event": "catalog:",
+        "lucide-react": "catalog:",
+        "msw": "catalog:",
+        "vitest": "catalog:",
+      },
+      "peerDependencies": {
+        "@cairn-go/account": "workspace:*",
+        "@cairn-go/client": "workspace:*",
+        "@cairn-go/identity": "workspace:*",
+        "@cairn-go/module": "workspace:*",
+        "@cairn-go/permission-management": "workspace:*",
+        "@cairn-go/ui": "workspace:*",
+        "@tanstack/react-query": "catalog:",
+        "@tanstack/react-router": "catalog:",
+        "@types/react": "catalog:",
+        "react": "catalog:",
+        "react-dom": "catalog:",
+      },
+      "optionalPeers": [
+        "@types/react",
+      ],
+    },
     "frontend/testkit": {
       "name": "@cairn-go/testkit",
       "version": "0.0.0",
@@ -338,6 +366,8 @@
     "@cairn-go/module": ["@cairn-go/module@workspace:frontend/module"],
 
     "@cairn-go/permission-management": ["@cairn-go/permission-management@workspace:modules/permission-management/ui"],
+
+    "@cairn-go/shell": ["@cairn-go/shell@workspace:frontend/shell"],
 
     "@cairn-go/testkit": ["@cairn-go/testkit@workspace:frontend/testkit"],
 
