@@ -62,7 +62,7 @@ func (a *application) writeCatalog(repository string) error {
 	for name, version := range workspace.Catalog {
 		catalog[name] = version
 	}
-	for _, name := range []string{"account", "client", "clientgen", "frontlint", "identity", "module", "permission-management", "testkit", "ui"} {
+	for _, name := range []string{"account", "client", "clientgen", "frontlint", "identity", "module", "permission-management", "shell", "testkit", "ui"} {
 		catalog["@cairn-go/"+name] = a.version
 	}
 
