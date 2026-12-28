@@ -1,6 +1,8 @@
 import { configuration } from "@cairn-go/frontlint";
 
 export default [
+  // An application of its own, which the trial checks.
+  { ignores: ["tools/testdata/"] },
   ...configuration(import.meta.dirname, {
     scopes: [],
     shared: ["frontend/*"],

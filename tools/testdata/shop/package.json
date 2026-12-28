@@ -1,0 +1,33 @@
+{
+  "name": "shop",
+  "private": true,
+  "type": "module",
+  "workspaces": [
+    "app",
+    "e2e",
+    "modules/*/ui"
+  ],
+  "scripts": {
+    "generate": "orval",
+    "typecheck": "tsc",
+    "lint": "eslint . --max-warnings 0",
+    "test": "vitest run",
+    "build": "vite build app"
+  },
+  "devDependencies": {
+    "@cairn-go/client": "catalog:",
+    "@cairn-go/clientgen": "catalog:",
+    "@cairn-go/frontlint": "catalog:",
+    "@cairn-go/testkit": "catalog:",
+    "@types/node": "catalog:",
+    "@types/react": "catalog:",
+    "@types/react-dom": "catalog:",
+    "@typescript/native": "catalog:",
+    "eslint": "catalog:",
+    "jsdom": "catalog:",
+    "orval": "catalog:",
+    "typescript": "catalog:",
+    "vite": "8.4.5",
+    "vitest": "catalog:"
+  }
+}

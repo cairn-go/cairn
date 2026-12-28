@@ -1,6 +1,6 @@
 # One command per check, the same locally and in CI.
 
-.PHONY: check build test lint depcheck names format packages pack frontend generate clients generated
+.PHONY: check build test lint depcheck names format packages pack frontend generate clients generated trial
 
 check: build lint depcheck names test generated frontend ## Every check
 
@@ -36,6 +36,10 @@ ARCHIVES ?= dist/archives
 VERSION ?= 0.0.0
 pack: packages ## Pack the React packages and the front-end tools, as npm would serve them
 	bun run pack --version $(VERSION) --out $(ARCHIVES)
+
+# Before a version exists, or with PUBLISHED=1 one that the public registries have.
+trial: $(if $(PUBLISHED),,pack) ## Try Cairn, packed as it will be published, in an application outside of this repository
+	go run ./tools/trial -version $(VERSION) $(if $(PUBLISHED),,-archives $(ARCHIVES))
 
 frontend: packages ## Compile, lint and test the React packages, then pack them
 	@if git ls-files | grep -E '(^|/)(package-lock\.json|npm-shrinkwrap\.json|pnpm-lock\.yaml|yarn\.lock)$$'; then \
