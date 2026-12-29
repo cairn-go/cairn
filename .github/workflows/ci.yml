@@ -5,12 +5,22 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+  # By release.yml: the archives that the trial has tried are then those to publish.
+  workflow_call:
+    inputs:
+      version:
+        description: The version to pack and to try, without v
+        required: true
+        type: string
+    secrets:
+      REFUSED_NAMES:
+        required: true
 
 permissions:
   contents: read
 
 concurrency:
-  group: ci-${{ github.event_name == 'pull_request' && github.ref || github.sha }}
+  group: ci-${{ github.workflow }}-${{ github.event_name == 'pull_request' && github.ref || github.sha }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
@@ -95,4 +105,13 @@ jobs:
       - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
         with:
           bun-version-file: package.json
-      - run: make trial
+      - run: make trial VERSION="$VERSION"
+        env:
+          VERSION: ${{ inputs.version || '0.0.0' }}
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: inputs.version
+        with:
+          name: archives
+          path: dist/archives
+          if-no-files-found: error
+          overwrite: true
