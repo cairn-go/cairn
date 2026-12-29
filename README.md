@@ -68,7 +68,7 @@ Cairn gives the parts of a host, and no host: what follows is the application's 
 ## Publish a version
 
 1. In `CHANGELOG.md`, write what changes under the number, as `## 0.2.0`. What breaks goes under `### Breaking`, with how to migrate. Merge it.
-2. Run the workflow **Release** on the main branch, with the number: `gh workflow run release.yml --field version=0.2.0`. For a pre-release, give `0.2.0-rc.1`: its notes are those of `0.2.0`, and npm has it under the tag `next`, so that it is not installed by default. Go takes a pre-release by default only as long as there is no other version.
+2. Run the workflow **Release** on the main branch, with the number: `gh workflow run release.yml --field version=0.2.0`. For a pre-release, give `0.2.0-rc.1`: its notes are those of `0.2.0`, and npm has it under the tag `next`, so that it is not installed by default. The exception is what has no other version yet: Go and npm then install the pre-release by default, until the version comes.
 
 The workflow runs every check and the trial, makes sure that npm will take each package, and only then creates the tag. It publishes the archives that were tried, with their provenance, then the notes. At last, it tries the version again, from the public registries.
 
