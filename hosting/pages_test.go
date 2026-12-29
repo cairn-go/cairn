@@ -57,7 +57,7 @@ func TestAHostServesThePagesBesideTheAPI(t *testing.T) {
 		"/admin/users?sort=name":     {http.StatusOK, page}, // the address of a page
 		"/nowhere":                   {http.StatusOK, page}, // the app says that it does not exist
 		"/authors":                   {http.StatusOK, page},
-		"/assets":                    {http.StatusOK, page},
+		"/assets":                    {status: http.StatusNotFound},
 		"/icon.svg":                  {http.StatusOK, "<svg/>"},
 		"/" + script:                 {http.StatusOK, "start()"},
 		"/assets/index-of-before.js": {status: http.StatusNotFound},

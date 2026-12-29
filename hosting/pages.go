@@ -122,7 +122,7 @@ func (p pages) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	if !found {
 		// A missing asset belongs to another version: the page in its place would be read
 		// as a script.
-		if strings.HasPrefix(r.URL.Path, "/"+assetsFolder+"/") || strings.HasPrefix(r.URL.Path+"/", signInPrefix+"/") {
+		if address := r.URL.Path + "/"; strings.HasPrefix(address, "/"+assetsFolder+"/") || strings.HasPrefix(address, signInPrefix+"/") {
 			http.NotFound(w, r)
 			return
 		}
