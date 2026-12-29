@@ -10,7 +10,6 @@ import (
 	"strconv"
 
 	"github.com/cairn-go/cairn/modules/account"
-	"github.com/cairn-go/cairn/validation"
 )
 
 // Settings are the environment variables of a host that serves. An application reads its
@@ -28,9 +27,12 @@ type Settings struct {
 // It returns an empty text for one that is not set.
 func NewSettings(lookup func(name string) string) Settings { return Settings{lookup: lookup} }
 
+// serving tells whether the host serves.
+func (s Settings) serving() bool { return s.lookup != nil }
+
 // Get returns a setting, empty when it is not set.
 func (s Settings) Get(name string) string {
-	if s.lookup == nil {
+	if !s.serving() {
 		return ""
 	}
 	return s.lookup(name)
@@ -40,7 +42,7 @@ func (s Settings) Get(name string) string {
 // its value is the caller's to write: it must not quote a secret.
 func (s Settings) Require(name string) (string, error) {
 	value := s.Get(name)
-	if value == "" && s.lookup != nil {
+	if value == "" && s.serving() {
 		return "", fmt.Errorf("%s is not set", name)
 	}
 	return value, nil
@@ -98,16 +100,9 @@ func readSignIn(settings Settings) (account.SignInConfig, error) {
 	if config.ClientID, config.ClientSecret, err = readClient(settings); err != nil {
 		return account.SignInConfig{}, err
 	}
-	if email := settings.Get("FIRST_ADMIN_EMAIL"); email != "" {
-		if config.FirstAdminEmail, err = validation.Email(email, "FIRST_ADMIN_EMAIL", maxEmailLength); err != nil {
-			return account.SignInConfig{}, err
-		}
-	}
+	config.FirstAdminEmail = settings.Get("FIRST_ADMIN_EMAIL") // [build] says when account refuses it
 	return config, nil
 }
-
-// maxEmailLength is that of the users of identity.
-const maxEmailLength = 256
 
 // readClient reads what the identity provider knows the application by, from a file that
 // zitadelapp writes, or whoever deploys.

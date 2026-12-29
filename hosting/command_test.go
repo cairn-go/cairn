@@ -94,7 +94,8 @@ func TestACommandSaysWhichSettingIsWrongWithoutQuotingASecret(t *testing.T) {
 		"client, not its file":     {"OIDC_CLIENT_FILE", `{"clientSecret": "` + secret + `"}`, []string{"OIDC_CLIENT_FILE", "no such file"}},
 		"client without id":        {"OIDC_CLIENT_FILE", clientFile(t, `{"clientSecret": "`+secret+`"}`), []string{"OIDC_CLIENT_FILE", "clientId"}},
 		"client not in JSON":       {"OIDC_CLIENT_FILE", clientFile(t, secret), []string{"OIDC_CLIENT_FILE", "JSON"}},
-		"administrator no email":   {"FIRST_ADMIN_EMAIL", "ada", []string{"FIRST_ADMIN_EMAIL"}},
+		"administrator no email":   {"FIRST_ADMIN_EMAIL", secret, []string{"FIRST_ADMIN_EMAIL"}},
+		"administrator too long":   {"FIRST_ADMIN_EMAIL", secret + strings.Repeat("a", 256) + "@example.com", []string{"FIRST_ADMIN_EMAIL"}},
 
 		"no setting of its own": {"PAYMENT_KEY", unset, []string{"PAYMENT_KEY is not set"}},
 

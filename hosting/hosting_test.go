@@ -129,17 +129,20 @@ func signIn(t *testing.T, services hosting.Services, user security.User) *http.C
 	return cookie
 }
 
-// addAdministrator writes the rows of a user who has the role admin, as the sign-in does.
-func addAdministrator(t *testing.T, db *sql.DB, user security.User) {
+// addAdministrator returns a new user who has the role admin, as the sign-in creates them.
+func addAdministrator(t *testing.T, services hosting.Services) security.User {
 	t.Helper()
-	for _, statement := range []string{
-		"INSERT INTO identity_users (id, created_at, subject, name, email) VALUES ($1, now(), 'ada', 'Ada', '')",
-		"INSERT INTO identity_user_roles (id, user_id, role_id) SELECT gen_random_uuid(), $1, id FROM identity_roles WHERE name = 'admin'",
-	} {
-		if _, err := db.ExecContext(t.Context(), statement, user.ID.String()); err != nil {
-			t.Fatalf("%s: %v", statement, err)
-		}
+	// The fields of identity's CreateOrUpdateUserDto: a host does not import its contracts.
+	ada := struct{ Subject, Name, Email string }{Subject: "ada", Name: "Ada"}
+	users := services.Identity.UserIntegration()
+	created, err := users.CreateOrUpdate(t.Context(), ada)
+	if err != nil {
+		t.Fatalf("CreateOrUpdate: %v", err)
 	}
+	if err := users.AssignAdminRole(t.Context(), created.ID); err != nil {
+		t.Fatalf("AssignAdminRole: %v", err)
+	}
+	return security.User{ID: created.ID, Name: ada.Name}
 }
 
 // column returns the values of a query of one text column.
@@ -264,8 +267,7 @@ func TestTheChecksOfEveryModuleReachPermissionManagement(t *testing.T) {
 	}
 	host := newHost(t, capture(application(last), &services), hosting.Config{DatabaseURL: postgres.NewDatabase(t)})
 	migrate(t, host)
-	administrator := security.User{ID: uuid.NewV7(), Name: "Ada"}
-	addAdministrator(t, services.DB, administrator)
+	administrator := addAdministrator(t, services)
 	ada, jane := signIn(t, services, administrator), signIn(t, services, security.User{ID: uuid.NewV7(), Name: "Jane"})
 
 	grants := "/api/permission-management/permissions?providerName=U&providerKey=" + administrator.ID.String()
@@ -307,10 +309,9 @@ func TestAHostRefusesTheSamePermissionTwice(t *testing.T) {
 // permission-management only learns from an event of identity that a role is deleted.
 func TestAHostGivesTheEventsToTheModules(t *testing.T) {
 	t.Parallel()
-	host, db := newTestHost(t, hosting.Application{Title: "Test"}, hosting.Config{})
-	ada := security.User{ID: uuid.NewV7(), Name: "Ada"}
-	addAdministrator(t, db, ada)
-	client := testkit.NewClient(host.Handler()).As(ada)
+	var services hosting.Services
+	host, db := newTestHost(t, capture(application(), &services), hosting.Config{})
+	client := testkit.NewClient(host.Handler()).As(addAdministrator(t, services))
 
 	var role struct {
 		ID string `json:"id"`

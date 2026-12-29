@@ -3,10 +3,12 @@ package hosting
 import (
 	"context"
 	"database/sql"
+	"errors"
 	"fmt"
 	"log/slog"
 	"time"
 
+	"github.com/cairn-go/cairn/apperror"
 	"github.com/cairn-go/cairn/authorization"
 	"github.com/cairn-go/cairn/emailing"
 	"github.com/cairn-go/cairn/events"
@@ -79,6 +81,9 @@ func build(app Application, config Config, db *sql.DB, bus *events.Bus) (Service
 		UnitOfWork: services.UnitOfWork, Users: services.Identity.UserIntegration(), Permissions: services.PermissionManagement.Integration(),
 		Sessions: services.Sessions, Logger: services.Logger, SignIn: config.SignIn,
 	})
+	if refused, ok := errors.AsType[*apperror.Error](err); ok && refused.Details()["field"] == "firstAdminEmail" {
+		return Services{}, nil, fmt.Errorf("FIRST_ADMIN_EMAIL: %w", err)
+	}
 	if err != nil {
 		return Services{}, nil, err
 	}

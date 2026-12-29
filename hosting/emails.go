@@ -27,7 +27,7 @@ func (s Services) Emails() (emailing.Sender, error) {
 	if s.emails != nil {
 		return s.emails, nil
 	}
-	if s.Settings.lookup == nil {
+	if !s.Settings.serving() {
 		return noEmails{}, nil
 	}
 	config, err := readEmails(s.Settings)

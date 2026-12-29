@@ -25,7 +25,7 @@ func (s Services) Blobs(container string) (blobstoring.Container, error) {
 	if s.blobs != nil {
 		return s.blobs(container)
 	}
-	if s.Settings.lookup == nil {
+	if !s.Settings.serving() {
 		return missingContainer{}, nil
 	}
 	config := s3.Config{Timeout: storageTimeout}
