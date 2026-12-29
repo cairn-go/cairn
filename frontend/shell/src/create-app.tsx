@@ -62,7 +62,10 @@ export function createApp(
     },
     component: () => <p>There is nothing here for you yet.</p>,
   });
-  rootRoute.update({ component: () => <Layout Frame={Frame} />, notFoundComponent: UnknownPage });
+  rootRoute.update({
+    component: () => <FramedPage Frame={Frame} />,
+    notFoundComponent: UnknownPage,
+  });
   const router = createRouter({
     routeTree: rootRoute.addChildren([homeRoute, ...modules.flatMap((module) => module.routes)]),
     context: { queryClient, permissions },
@@ -80,7 +83,7 @@ export function createApp(
 
 const permissionActions = { UserAction: userPermissions, RoleAction: rolePermissions };
 
-function Layout({ Frame }: { Frame: ComponentType<FrameProps> }) {
+function FramedPage({ Frame }: { Frame: ComponentType<FrameProps> }) {
   const mayGrant = usePermission(grantPermission);
   const { user } = useShell();
   if (!user) {

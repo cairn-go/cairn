@@ -40,7 +40,7 @@ What shows around a page: the menu, the user, the way home. The app may choose a
 _Avoid_: Layout
 
 **Slot**:
-A place that a module's page leaves for the app to fill with a part of another module.
+A place that a module's page leaves for a part of another module. The shell fills those of `identity`, and the app, in its frame, those of its own modules.
 
 **Unit of work**:
 The changes that are saved together or not at all, across modules too.

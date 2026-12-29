@@ -3,7 +3,7 @@
 A framework in Go and React for applications made of modules. It keeps the software architecture of [ABP](https://abp.io), layered modules after Domain-Driven Design, in standard Go: no dependency injection container, no reflection to wire things, explicit calls.
 
 - **Go packages** for what every module needs: domain and audit, unit of work, events, persistence on PostgreSQL with [ent](https://entgo.io), HTTP APIs with [huma](https://huma.rocks), permissions, sessions, emails, blobs.
-- **A host** to start from: it opens the database, puts the modules together, migrates, signs users in and serves.
+- **What every host does**, for yours to start from: opening the database, putting the modules together, migrating, signing users in and serving.
 - **Modules** ready to use, each with its API and its pages: `identity` (users and roles), `permission-management`, and `account` (signing in at an OpenID Connect provider, [Zitadel](https://zitadel.com) by default).
 - **React packages** under `@cairn-go`: components and theme, the client of the API, the three modules' pages, and `shell`, which every app starts with: the current user, the menu and the frame around the pages of its modules.
 - **Tools and test kits**: generation of the ent code, of the migrations and of the API clients, dependency rules between layers and modules, lint rules, tests on a real PostgreSQL.
@@ -77,7 +77,7 @@ func modules(services hosting.Services) ([]module.Module, error) {
 | `<package>` | The Go packages, such as `uow`. The `PORTING.md` of each says what it keeps of ABP, and why |
 | `hosting` | What the host of every application does. It alone puts modules together, with `cmd` |
 | `modules/<module>` | The modules, such as `modules/identity`, with their React package in `ui` |
-| `frontend/<package>` | The shared React packages |
+| `frontend/<package>` | The React packages: those that modules share, and `shell`, which only an app imports |
 | `cmd/openapi` | Writes the OpenAPI documents of these modules |
 | `tools/entgen`, `tools/depcheck`, `tools/zitadelapp` | The tools of an application, in Go |
 | `tools/frontlint`, `tools/clientgen` | Those in JavaScript, on npm |
