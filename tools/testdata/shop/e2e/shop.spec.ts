@@ -21,7 +21,9 @@ for (const [module, address, heading] of [
   ["permission-management", "/admin/permissions", "Permissions"],
   ["account", "/account/error?code=Account:SignInFailed", undefined],
 ] as const) {
-  test(`every class name of a page of ${module} has a style`, async ({ page }) => {
+  test(`every class name of a page of ${module}, and of its frame, has a style`, async ({
+    page,
+  }) => {
     await page.goto(address);
     await expect(
       heading
@@ -38,6 +40,52 @@ test("the shop has a page of its own, on a table of its own", async ({ page }) =
   await page.getByRole("textbox", { name: "Reference" }).fill("A-1");
   await page.getByRole("button", { name: "Place" }).click();
   await expect(page.getByRole("list", { name: "Orders" })).toContainText("A-1");
+});
+
+test("the home page leads to the first entry of the menu, and an unknown address says so", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await expect(page.getByRole("heading", { name: "Orders", level: 1 })).toBeVisible();
+  await expect(page).toHaveURL(/\/orders$/);
+
+  await page.goto("/nowhere");
+  await expect(page.getByRole("heading", { name: "This page does not exist." })).toBeVisible();
+  await page.getByRole("link", { name: "Back to the start" }).click();
+  await expect(page.getByRole("heading", { name: "Orders", level: 1 })).toBeVisible();
+});
+
+test("the sidebar reduces to its icons, and stays so at the next visit", async ({ page }) => {
+  await page.goto("/orders");
+  const users = page.getByRole("link", { name: "Users" });
+  const width = async () => (await users.boundingBox())?.width ?? 0;
+  await expect.poll(width).toBeGreaterThan(150);
+
+  await page.getByRole("banner").getByRole("button", { name: "Toggle Sidebar" }).click();
+  await expect.poll(width).toBeLessThan(50);
+
+  await page.reload();
+  await expect(users).toBeVisible();
+  await expect.poll(width).toBeLessThan(50);
+});
+
+test("on a phone, the sidebar opens over the page, and a link closes it", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/orders");
+  await expect(page.getByRole("heading", { name: "Orders", level: 1 })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Users" })).toBeHidden();
+
+  await page.getByRole("button", { name: "Toggle Sidebar" }).click();
+  await page.getByRole("dialog").getByRole("link", { name: "Users" }).click();
+
+  await expect(page.getByRole("heading", { name: "Users", level: 1 })).toBeVisible();
+  await expect(page.getByRole("dialog")).toBeHidden();
+});
+
+test("who may grant permissions opens those of a user from their row", async ({ page }) => {
+  await openUsers(page);
+  await page.getByRole("button", { name: "Permissions of Ada Lovelace" }).click();
+  await expect(page.getByRole("dialog", { name: /Ada Lovelace/ })).toBeVisible();
 });
 
 /** Opens the page of the users of identity, by way of the sign-in. */
@@ -87,7 +135,7 @@ function withoutStyle(page: Page) {
     // Names that other elements refer to, and those of the icons, have no style.
     const marker = /^(group|peer)(\/|$)|^lucide/;
     const names = new Set(
-      [...document.querySelectorAll("main, main *")].flatMap((element) => [...element.classList]),
+      [...document.querySelectorAll("#root *")].flatMap((element) => [...element.classList]),
     );
     return [...names].filter(
       (name) => !marker.test(name) && !known.includes(`.${CSS.escape(name)}`),

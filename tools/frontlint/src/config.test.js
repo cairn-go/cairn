@@ -11,6 +11,7 @@ const packages = {
   "@cairn-go/client": "cairn/frontend/client",
   "@cairn-go/ui": "cairn/frontend/ui",
   "@cairn-go/testkit": "cairn/frontend/testkit",
+  "@cairn-go/shell": "cairn/frontend/shell",
   "@cairn-go/identity": "cairn/modules/identity/ui",
   "@cairn-go/permission-management": "cairn/modules/permission-management/ui",
   "@cairn-go/books": "cairn/module/testdata/modules/books/ui",
@@ -26,6 +27,7 @@ const layout = {
   shared: ["cairn/frontend/*"],
   client: "cairn/frontend/client",
   testkit: "cairn/frontend/testkit",
+  shell: "cairn/frontend/shell",
   modules: ["cairn/modules/*/ui", "acme/modules/*/ui"],
   samples: ["cairn/module/testdata/modules/*/ui"],
   app: "acme/app",
@@ -104,6 +106,9 @@ test.each([
   ["a module", "@acme/orders", "@cairn-go/client"],
   ["a module of Cairn", "@cairn-go/identity", "@cairn-go/ui"],
   ["a shared package", "@cairn-go/ui", "@cairn-go/client"],
+  ["the shell", "@cairn-go/shell", "@cairn-go/ui"],
+  ["the shell", "@cairn-go/shell", "@cairn-go/identity"],
+  ["the app", "@acme/app", "@cairn-go/shell"],
   ["the app", "@acme/app", "@cairn-go/ui"],
   ["the app", "@acme/app", "@cairn-go/identity"],
   ["the app", "@acme/app", "@acme/customers"],
@@ -140,6 +145,14 @@ test.each([
     "../../../../../acme/app/src/index.ts",
   ],
   ["a module from a shared package", "@cairn-go/ui", "@cairn-go/identity"],
+  ["the shell from a module", "@acme/customers", "@cairn-go/shell"],
+  ["the shell from a module of Cairn", "@cairn-go/identity", "@cairn-go/shell"],
+  ["the shell from a shared package", "@cairn-go/ui", "@cairn-go/shell"],
+  ["a module of the application from the shell", "@cairn-go/shell", "@acme/customers"],
+  ["the app from the shell", "@cairn-go/shell", "@acme/app"],
+  ["the sample module from the shell", "@cairn-go/shell", "@cairn-go/books"],
+  ["the tests' package from the shell", "@cairn-go/shell", "@cairn-go/testkit"],
+  ["the inside of a module", "@cairn-go/shell", "@cairn-go/identity/src/internal/api/client"],
   ["the app from a module", "@acme/customers", "@acme/app"],
   ["a package that nobody declares", "@acme/customers", "@cairn-go/missing"],
   ["the inside of a module", "@acme/app", "@cairn-go/identity/src/internal/api/client"],
@@ -167,6 +180,7 @@ test("tests may also import the tests' package, but no sample module", async () 
   const code = 'import "@cairn-go/testkit";';
   expect(await refusals("@cairn-go/identity", code, "src/internal/page.test.ts")).toEqual([]);
   expect(await refusals("@cairn-go/client", code, "src/request.test.ts")).toEqual([]);
+  expect(await refusals("@cairn-go/shell", code, "src/start.test.ts")).toEqual([]);
   const sample = 'import "@cairn-go/books";';
   expect(await refusals("@acme/app", sample, "src/router.test.ts")).not.toEqual([]);
   expect(await refusals("@cairn-go/identity", sample, "src/internal/page.test.ts")).not.toEqual([]);
@@ -196,7 +210,7 @@ describe("a front end arranged otherwise", () => {
     "@acme/app": "app",
     "@acme/e2e": "e2e",
   };
-  const cairn = ["client", "module", "ui", "testkit", "identity"].map(
+  const cairn = ["client", "module", "ui", "testkit", "shell", "identity"].map(
     (name) => `@cairn-go/${name}`,
   );
 
@@ -226,6 +240,7 @@ describe("a front end arranged otherwise", () => {
     ["@acme/notes", "react"],
     ["@acme/charts", "@cairn-go/ui"],
     ["@acme/app", "@cairn-go/ui"],
+    ["@acme/app", "@cairn-go/shell"],
     ["@acme/app", "@cairn-go/identity"],
     ["@acme/app", "@acme/notes"],
     ["@acme/app", "@acme/charts"],
@@ -237,6 +252,8 @@ describe("a front end arranged otherwise", () => {
     ["another module", "@acme/notes", "@acme/tasks"],
     ["another module by its path", "@acme/notes", "../../../../tasks/ui/src/index.ts"],
     ["a module of Cairn", "@acme/notes", "@cairn-go/identity"],
+    ["Cairn's shell", "@acme/notes", "@cairn-go/shell"],
+    ["Cairn's shell from a shared package", "@acme/charts", "@cairn-go/shell"],
     ["the app", "@acme/notes", "@acme/app"],
     ["a package that nobody declares", "@acme/notes", "@acme/missing"],
     ["a module from a shared package", "@acme/charts", "@acme/notes"],

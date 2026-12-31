@@ -38,7 +38,7 @@ Paths below are relative to `framework/src/Volo.Abp.Core/Volo/Abp` unless they s
 | `Check`, `Validation/Dynamic*Attribute` | Dropped | Not here: validation is `cairn/validation` |
 | `ISoftDelete` | Dropped | Not here: audit fields are `cairn/ddd` |
 | `Content/IRemoteStreamContent`, `Http`, `IRemoteService`, `RemoteServiceAttribute`, `IntegrationServiceAttribute`, `ApplicationServiceTypes` | Dropped | Not here: HTTP is `cairn/web`, and uploads reach a service as bytes (abp-application-layer) |
-| `ApplicationName`, `InstanceId`, `IAbpHostEnvironment`, `Microsoft/Extensions/Configuration` and `Hosting` | Dropped | An application's command reads its own environment and passes values; nothing shows a name or an instance |
+| `ApplicationName`, `InstanceId`, `IAbpHostEnvironment`, `Microsoft/Extensions/Configuration` and `Hosting` | Dropped | `cairn/hosting` reads the environment and passes values; nothing shows a name or an instance |
 | `Logging` before the container is built (`IInitLogger`) | Dropped | `log/slog` works from the first line |
 | `Localization`, `Microsoft/Extensions/Localization` | Dropped | The front end translates error codes |
 | `SimpleStateChecking`, `StaticDefinitions`, `DisableAbpFeaturesAttribute` | Dropped | They serve features and dynamic permissions, out of scope |

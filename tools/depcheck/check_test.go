@@ -220,6 +220,7 @@ func TestImportsInAnApplicationAtTheRoot(t *testing.T) {
 		{"modules/orders", "plugins/orders"},
 		{"modules/orders", "host"},
 		{"modules/orders", framework + "/testkit"},
+		{"modules/orders", framework + "/hosting"},
 		{"host", framework + "/modules/identity/contracts"},
 		{"worker", "modules/orders/contracts"},
 		{"host", "tools/seed"},
@@ -237,9 +238,11 @@ func TestImportsInAnApplicationAtTheRoot(t *testing.T) {
 		{"host", "plugins/orders"},
 		{"worker", "modules/orders"},
 		{"tools/seed", framework + "/tools/zitadel"},
+		{"host", framework + "/hosting"},
 	})
 	checkImports(t, atTheRoot, externalTest, false, []importCase{
 		{"modules/orders", framework + "/testkit"},
+		{"modules/orders", framework + "/hosting"},
 		{"modules/orders", "host"},
 	})
 }
@@ -253,6 +256,10 @@ func TestImportsInCairnAtTheRoot(t *testing.T) {
 		{"modules/identity/internal/domain", "entcore"},
 		{"modules/identity/internal/domain", "net/http"},
 		{"cmd/openapi", "modules/identity/contracts"},
+		{"hosting", "modules/identity/contracts"},
+		{"hosting", "testkit"},
+		{"web", "hosting"},
+		{"modules/identity", "hosting"},
 		{"modules/identity/helpers", "strings"},
 	})
 	checkImports(t, cairnAlone, source, false, []importCase{
@@ -260,7 +267,11 @@ func TestImportsInCairnAtTheRoot(t *testing.T) {
 		{"web", "net/http"},
 		{"modules/identity/internal/domain", "ddd"},
 		{"cmd/openapi", "modules/identity"},
+		{"cmd/openapi", "hosting"},
+		{"hosting", "modules/identity"},
+		{"hosting", "web"},
 	})
+	checkImports(t, cairnAlone, externalTest, false, []importCase{{"hosting", "testkit"}, {"hosting", "entcore/testdata/modules/books"}})
 }
 
 func TestThePlaceOfTheFrameworkIsRequired(t *testing.T) {

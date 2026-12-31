@@ -32,7 +32,7 @@
 | `IdentityRoleConsts`, `IdentityUserConsts` | Kept | Constants of `shared`, 256 for names and emails |
 | `AbpIdentityDbProperties`, the model builder extensions, the EF Core repositories | Adapted | The ent layer, with the prefix `identity_`. Patterns: generic repository |
 | Pages of users and roles, their modals, the menu contributor | Adapted | `ui`, in React. frontend |
-| The action "Permissions" of a user and of a role, which opens the modal of permission-management | Adapted | A slot in the rows, `IdentityPagesSlots`, which the app fills with the button and the dialog of permission-management for who may grant. The page holds the dialog, out of the rows: a row may go while the dialog is open |
+| The action "Permissions" of a user and of a role, which opens the modal of permission-management | Adapted | A slot in the rows, `IdentityPagesSlots`, which `@cairn-go/shell` fills with the button and the dialog of permission-management for who may grant. The page holds the dialog, out of the rows: a row may go while the dialog is open |
 | Deletion of users, `UserSelfDeletion`, `UserDeletedEventHandler`, `IsActive`, `Leaved` | Dropped | Accounts are closed in Zitadel |
 | Passwords and their history, passkeys, two factors, token providers, lockout, email and phone confirmation, external logins and their providers, sign-in manager, `IdentityOptions` and settings | Dropped | Zitadel's. Asked for: "Registration, passwords, email verification and password reset are Zitadel's" |
 | Sessions, dynamic claims and their cache, the claims principal factory | Dropped | `cairn/session` keeps sessions; the current user has no claims, and roles are read from the database |

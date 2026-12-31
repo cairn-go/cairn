@@ -11,7 +11,7 @@
 //
 // A browser adds the cookie by itself, also to what a page of another subdomain of the
 // same site sends. Nothing here refuses such a request: the host must, by putting
-// [http.CrossOriginProtection] around its whole handler. Cairn's README shows how.
+// [http.CrossOriginProtection] around its whole handler, as cairn/hosting does.
 package session
 
 import (

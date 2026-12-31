@@ -53,6 +53,7 @@ Which of these may import which: abp-dependency-rules.
   Complete example: `cairn/modules/identity`.
 - **Module options** (`IOptions<T>`) → fields of that configuration struct, checked by the constructor, which does no I/O: `make generate` also builds the modules, with no service running. No package-level setting.
 - **Own names**: each module has its table prefix, its permission group, its error code namespace (`Identity:…`) and its API prefix, `/api/<Name>` with the `Name` of its descriptor.
+- **Into a host**: the function that an application gives to `cairn/hosting` (`Application.Modules`) calls the constructor with what the module needs of `hosting.Services`: the database, the unit of work, the checker, identity's contracts, `Blobs`, `Emails`, and its own settings from `Settings`. In a host that does not serve, these settings are empty: a constructor that parses one accepts it empty.
 - **Independent of the host**: a module knows no host. Cairn's modules know nothing of any application, and are tested on a test host made only of the modules under test.
 - **React package**: it exports `index.ts` and, for a module of Cairn with pages, `styles.css`; nothing else. Routes are code-based and assembled by the app; the client comes from this module's own part of the OpenAPI document (`make generate`). Its rules: frontend.
 - **Extension** goes through an interface at a real seam (repository, provider, checker), added when there is a second implementation or a test needs one.

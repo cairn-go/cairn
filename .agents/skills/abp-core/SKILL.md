@@ -39,7 +39,7 @@ The authority on what each ABP mechanism becomes. Cite a row by its first column
 
 ## Rules
 
-- **Module class** → the module descriptor, at the module's root: a type implementing `module.Module` (`cairn/module`), which declares a name, permission definitions, migrations (`fs.FS`), routes, event handlers and data seeders. The host lists the modules in order with `module.Compose`, those used by others first, which replaces `[DependsOn]`. Middleware for the whole HTTP server is set up by the host only; a module may put one on its own operations.
+- **Module class** → the module descriptor, at the module's root: a type implementing `module.Module` (`cairn/module`), which declares a name, permission definitions, migrations (`fs.FS`), routes, event handlers and data seeders. The host lists the modules in order, those used by others first, which replaces `[DependsOn]`: an application gives its own to `cairn/hosting`, which puts them after those of Cairn. Middleware for the whole HTTP server is set up by the host only; a module may put one on its own operations.
 - **Injected services** → constructor parameters kept in unexported fields. The descriptor builds its module's layers; the host passes it configuration and other modules' contracts.
 - **Base class properties** → the current user and the transaction come from `ctx`; the clock, the checker and the `*slog.Logger` from the constructor.
 - **Async all the way, `CancellationToken`** → `ctx context.Context` is the first parameter of everything that does I/O, is passed on, and is never stored in a struct.

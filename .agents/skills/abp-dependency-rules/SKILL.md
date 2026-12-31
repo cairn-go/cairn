@@ -30,7 +30,7 @@ ABP's principles hold: the domain never depends on infrastructure, layers depend
 
 - A module imports only another module's `contracts` and `shared`; Go's `internal/` refuses the rest. The host imports only module descriptors.
 - **Differs from ABP's "use events or domain":** to ask another module something, call its `contracts` interface; to react to what happened there, subscribe to its event (abp-infrastructure).
-- Cairn never imports an application, tests included. Cairn's packages import no module, but for the commands of `cairn/cmd`: they put its modules together, and the check treats them as a host.
+- Cairn never imports an application, tests included. Cairn's packages import no module, but for `cairn/hosting` and the commands of `cairn/cmd`: they put its modules together, and the check treats them as a host. Only the hosts of applications, and the tests at a module's root, import `cairn/hosting`.
 - Tests at a module's root may also import other modules' descriptors, `cairn/testkit`, the host, and the packages that the check is told only tests may import (`-test-only`), such as a fake of a service outside.
 - The samples of Cairn's tests, below its `testdata` folders, are for Cairn's own tests. An application's tests use its real modules, or a small one written in the test.
 
@@ -38,6 +38,7 @@ ABP's principles hold: the domain never depends on infrastructure, layers depend
 
 - A module's package (`ui/`) is reached only through the entries of its `exports` field: `index.ts` and, for a module of Cairn with pages, `styles.css`, which tells Tailwind where its class names are. An application's own style sheet names the folders of its modules instead. Everything else is under `src/internal/`.
 - It imports Cairn's shared front-end packages and its own generated client, never another module's package or client. Data of another module comes from its own module's API.
+- `@cairn-go/shell` is no shared package: only the app imports it. It puts Cairn's own modules together, and imports their packages for that, by their entries too.
 - Cairn's front-end packages and module packages never import a package of an application. Only the app imports every module's package, and no package imports a sample one, tests included.
 - The `exports` field, eslint-plugin-boundaries and `no-restricted-imports` (for deep imports) enforce this; the rules are those of `@cairn-go/frontlint`, run by `make frontend`. `eslint.config.js` tells them where the packages are, and `orval.config.js` tells the generation of the clients where the modules are.
 

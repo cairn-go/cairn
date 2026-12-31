@@ -57,7 +57,7 @@ func (s *BookAppService) Update(ctx context.Context, id uuid.UUID, input contrac
 	if err != nil {
 		return contracts.BookDto{}, err
 	}
-	if err = authorization.Require(ctx, s.checker, contracts.PermissionBooksUpdate); err != nil {
+	if err := authorization.Require(ctx, s.checker, contracts.PermissionBooksUpdate); err != nil {
 		return contracts.BookDto{}, err
 	}
 	var book *domain.Book
@@ -66,7 +66,7 @@ func (s *BookAppService) Update(ctx context.Context, id uuid.UUID, input contrac
 		if book, err = s.books.Get(ctx, id); err != nil {
 			return err
 		}
-		if err = book.Rename(input.Name); err != nil {
+		if err := book.Rename(input.Name); err != nil {
 			return err
 		}
 		book.MarkUpdated(s.now(), user.ID)

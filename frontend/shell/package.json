@@ -1,0 +1,43 @@
+{
+  "name": "@cairn-go/shell",
+  "version": "0.0.0",
+  "private": true,
+  "description": "What every React app of a Cairn application has around its pages: the current user, the routes of the modules, the menu and the frame.",
+  "license": "LGPL-3.0-only",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/cairn-go/cairn.git",
+    "directory": "frontend/shell"
+  },
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./styles.css": "./src/styles.css"
+  },
+  "peerDependencies": {
+    "@cairn-go/account": "workspace:*",
+    "@cairn-go/client": "workspace:*",
+    "@cairn-go/identity": "workspace:*",
+    "@cairn-go/module": "workspace:*",
+    "@cairn-go/permission-management": "workspace:*",
+    "@cairn-go/ui": "workspace:*",
+    "@tanstack/react-query": "catalog:",
+    "@tanstack/react-router": "catalog:",
+    "@types/react": "catalog:",
+    "react": "catalog:",
+    "react-dom": "catalog:"
+  },
+  "peerDependenciesMeta": {
+    "@types/react": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "@cairn-go/testkit": "workspace:*",
+    "@testing-library/react": "catalog:",
+    "@testing-library/user-event": "catalog:",
+    "lucide-react": "catalog:",
+    "msw": "catalog:",
+    "vitest": "catalog:"
+  }
+}

@@ -1,4 +1,5 @@
 @import "@cairn-go/ui/styles.css";
+@import "@cairn-go/shell/styles.css";
 @import "@cairn-go/account/styles.css";
 @import "@cairn-go/identity/styles.css";
 @import "@cairn-go/permission-management/styles.css";

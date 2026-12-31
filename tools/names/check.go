@@ -68,18 +68,25 @@ func Check(ctx context.Context, dir string, names refusedNames) ([]Violation, er
 		if names.in([]byte(path)) {
 			violations = append(violations, Violation{File: file, Reason: "the path of the file holds a refused name"})
 		}
+		hasNumbers := !isBinary(content)
 		line := 0
 		for text := range bytes.Lines(content) {
 			line++
 			if names.in(without(text, own)) {
 				violations = append(violations, Violation{File: file, Line: line, Reason: "it holds a refused name"})
 			}
-			if number.Match(text) {
+			if hasNumbers && number.Match(text) {
 				violations = append(violations, Violation{File: file, Line: line, Reason: "it holds the number of a private ticket or story: give the reason instead"})
 			}
 		}
 	}
 	return violations, nil
+}
+
+// isBinary tells the files that hold no text, as Git does. Their bytes may look like the
+// number of a ticket by chance, which the longer refused names do not.
+func isBinary(content []byte) bool {
+	return bytes.IndexByte(content[:min(len(content), 8000)], 0) >= 0
 }
 
 // read returns the content of a file or, for a link, where it leads.
